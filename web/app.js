@@ -1,4 +1,5 @@
 const ORIGINAL_VIEW = "original";
+const TAB_STATE_KEY = "pixel_art_gen_tab_state";
 
 const DEFAULT_TARGET_SIZES = [
   { width: 16, height: 16 },
@@ -162,6 +163,27 @@ function buildUiStatePayload() {
   };
 }
 
+function readTabState() {
+  try {
+    const raw = window.sessionStorage.getItem(TAB_STATE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTabState(payload) {
+  try {
+    window.sessionStorage.setItem(TAB_STATE_KEY, payload);
+  } catch {
+    // 忽略无痕模式或存储配额异常。
+  }
+}
+
 function flushUiState(useBeacon = false) {
   if (saveStateTimer) {
     window.clearTimeout(saveStateTimer);
@@ -171,6 +193,7 @@ function flushUiState(useBeacon = false) {
     return;
   }
   const payload = JSON.stringify(buildUiStatePayload());
+  writeTabState(payload);
   if (useBeacon && navigator.sendBeacon) {
     navigator.sendBeacon("/api/state", new Blob([payload], { type: "application/json" }));
     return;
@@ -220,7 +243,7 @@ function setPage(page) {
   el("header-center").hidden = !showHeaderCenter;
   el("header-new-session").hidden = !inEditor;
   updateHeaderSessionTitle();
-  setHistoryDrawer(!inEditor && window.innerWidth > 900);
+  setHistoryDrawer(false);
   if (inEditor) {
     if (!state.busy) {
       el("instruction").focus();
@@ -1580,6 +1603,7 @@ async function generate() {
     renderUploads("edit");
     selectEntry(result.entry.id);
     setPage("editor");
+    persistUiState(true);
     if (resolvedTitle) {
       requestJson("/api/session/rename", { session: createdSession, title: resolvedTitle })
         .catch(() => {})
@@ -1709,11 +1733,6 @@ function loadSession(session) {
   setPage(uiState.page === "editor" && state.entries.length > 0 ? "editor" : "home");
 }
 
-const MODEL_DESCRIPTIONS = {
-  "MiniMax-H3-Image": "Higher quality image generation",
-  "MiniMax-H3-Image-Highspeed": "Faster image generation",
-};
-
 function closeModelMenu() {
   const menu = el("model-menu");
   const trigger = el("model-trigger");
@@ -1784,26 +1803,15 @@ function renderModelOptions(models) {
     button.setAttribute("role", "option");
     button.dataset.modelId = model.id;
 
-    const info = document.createElement("span");
-    info.className = "model-option-info";
     const nameEl = document.createElement("span");
     nameEl.className = "model-option-name";
     nameEl.textContent = model.label;
-    info.append(nameEl);
-
-    const descText = model.description || MODEL_DESCRIPTIONS[model.id] || "";
-    if (descText) {
-      const descEl = document.createElement("span");
-      descEl.className = "model-option-desc";
-      descEl.textContent = descText;
-      info.append(descEl);
-    }
 
     const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     check.setAttribute("class", "model-option-check");
     check.setAttribute("viewBox", "0 0 24 24");
-    check.setAttribute("width", "18");
-    check.setAttribute("height", "18");
+    check.setAttribute("width", "16");
+    check.setAttribute("height", "16");
     check.setAttribute("fill", "none");
     check.setAttribute("stroke", "currentColor");
     check.setAttribute("stroke-width", "2.2");
@@ -1814,7 +1822,7 @@ function renderModelOptions(models) {
     path.setAttribute("d", "M5 13l4 4L19 7");
     check.append(path);
 
-    button.append(info, check);
+    button.append(nameEl, check);
     button.addEventListener("click", () => selectModel(model.id, true));
     menu.append(button);
   });
@@ -1923,7 +1931,7 @@ async function init() {
     }
     if (
       el("history-drawer").classList.contains("open") &&
-      (state.page === "editor" || window.innerWidth <= 900) &&
+      window.innerWidth < 1400 &&
       !event.target.closest(
         "#history-drawer, #history-toggle, #theme-toggle, #session-menu, #dialog-modal, #session-info-modal"
       )
@@ -1973,7 +1981,7 @@ async function init() {
         closeSessionMenu();
         return;
       }
-      if (state.page === "editor" || window.innerWidth <= 900) {
+      if (window.innerWidth < 1400) {
         setHistoryDrawer(false);
       }
     }
@@ -1991,6 +1999,13 @@ async function init() {
   });
   el("subject").addEventListener("input", () => persistUiState(false));
   el("instruction").addEventListener("input", () => persistUiState(false));
+  const wideSidebarQuery = window.matchMedia("(min-width: 1400px)");
+  const handleViewportChange = () => {
+    setHistoryDrawer(false);
+  };
+  if (wideSidebarQuery.addEventListener) {
+    wideSidebarQuery.addEventListener("change", handleViewportChange);
+  }
   window.addEventListener("beforeunload", () => {
     if (saveStateTimer) {
       flushUiState(true);
@@ -2021,12 +2036,53 @@ async function init() {
     renderModelOptions(models);
     el("key-warning").hidden = config.has_api_key;
 
-    const history = await requestJson("/api/history");
-    const uiState = history.ui_state || {};
-    renderShapeOptions(uiState.shape_id || null);
-    applySavedHomeControls(uiState);
-    loadSession(history);
+    const tabState = readTabState();
+    let history = null;
+    if (tabState && tabState.page === "editor" && tabState.session) {
+      try {
+        history = await requestJson(`/api/history?session=${encodeURIComponent(tabState.session)}`);
+      } catch {
+        history = null;
+      }
+    }
+    if (!history) {
+      history = await requestJson("/api/history");
+    }
+    const serverUiState = history.ui_state || {};
+    // 仅同标签页刷新时恢复页面与编辑状态；新开标签页默认进入首页（保留比例与模型偏好）。
+    const effectiveUiState = tabState
+      ? {
+          ...serverUiState,
+          ...tabState,
+          page: tabState.page === "editor" && history.session === tabState.session ? "editor" : "home",
+        }
+      : {
+          shape_id: serverUiState.shape_id || null,
+          model: serverUiState.model || null,
+          page: "home",
+          instruction: "",
+          subject: "",
+        };
+    renderShapeOptions(effectiveUiState.shape_id || null);
+    applySavedHomeControls(effectiveUiState);
+    if (effectiveUiState.page === "editor") {
+      loadSession({ ...history, ui_state: effectiveUiState });
+    } else {
+      state.session = null;
+      state.sessionMeta = {};
+      state.entries = [];
+      state.currentId = null;
+      state.referenceIds.clear();
+      state.selectedInputIds.clear();
+      if (typeof effectiveUiState.subject === "string") {
+        el("subject").value = effectiveUiState.subject;
+      }
+      el("instruction").value = "";
+      selectEntry(null);
+      setPage("home");
+    }
     state.hydrated = true;
+    writeTabState(JSON.stringify(buildUiStatePayload()));
     refreshSessions();
   } catch (error) {
     setStatus(`Failed to initialize: ${error.message}`, true);

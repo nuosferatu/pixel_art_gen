@@ -1,0 +1,135 @@
+/* Gemini Studio UI Design Tokens (Light & Dark) */
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafd;
+  --surface-canvas: #f8fafd;
+  --surface-tile: #f8fafd;
+  --surface-muted: #f0f4f9;
+  --surface-hover: #e1e9f4;
+  --surface-list-hover: #eaeef4;
+  --surface-card-hover: #f8fafd;
+  --surface-thumb: #eaeef2;
+
+  --text: #1f1f1f;
+  --text-secondary: #444746;
+  --text-muted: #5f6368;
+  --text-entry-kind: #656d76;
+  --text-placeholder: #80868b;
+
+  --border: #dde3ea;
+  --border-card: #e1e3e1;
+  --border-focus: #bdc1c6;
+  --border-input: #d0d7de;
+  --border-input-focus: #8c959f;
+
+  --accent: #0b57d0;
+  --accent-hover: #0842a0;
+  --accent-fg: #ffffff;
+  --accent-soft: #d3e3fd;
+  --accent-soft-card: #e8f0fe;
+  --accent-soft-border: #a8c7fa;
+  --accent-soft-fg: #0b57d0;
+
+  --segmented-active-bg: #ffffff;
+  --segmented-active-fg: #0b57d0;
+  --segmented-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  --disabled-bg: #e3e3e3;
+  --disabled-fg: #9aa0a6;
+  --danger-disabled-bg: #f0f4f9;
+
+  --danger: #b3261e;
+  --danger-bg: #fce8e6;
+  --danger-bg-hover: #f9d2ce;
+  --status-error: #cf222e;
+
+  --warning-border: #d4a72c;
+  --warning-bg: #fff8c5;
+  --warning-fg: #1f1f1f;
+
+  --backdrop: rgba(0, 0, 0, 0.28);
+  --loading-scrim: rgba(248, 250, 253, 0.72);
+  --spinner-track: #dde3ea;
+  --spinner-head: #5f6368;
+  --hover-subtle-overlay: rgba(0, 0, 0, 0.08);
+
+  --shadow-panel: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-composer: 0 2px 12px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-composer-focus: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-edit-focus: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-menu: 0 6px 20px rgba(0, 0, 0, 0.14);
+  --shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.18);
+  --shadow-drawer: 4px 0 24px rgba(0, 0, 0, 0.12);
+  --shadow-floating-drawer: 0 8px 32px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #131314;
+  --surface: #1e1f20;
+  --surface-subtle: #1e1f20;
+  --surface-canvas: #131314;
+  --surface-tile: #282a2c;
+  --surface-muted: #282a2c;
+  --surface-hover: #333537;
+  --surface-list-hover: #282a2c;
+  --surface-card-hover: #282a2c;
+  --surface-thumb: #282a2c;
+
+  --text: #e3e3e3;
+  --text-secondary: #c4c7c5;
+  --text-muted: #9aa0a6;
+  --text-entry-kind: #9aa0a6;
+  --text-placeholder: #8e918f;
+
+  --border: #3c4043;
+  --border-card: #3c4043;
+  --border-focus: #5f6368;
+  --border-input: #3c4043;
+  --border-input-focus: #5f6368;
+
+  --accent: #a8c7fa;
+  --accent-hover: #d3e3fd;
+  --accent-fg: #062e6f;
+  --accent-soft: #004a77;
+  --accent-soft-card: #004a77;
+  --accent-soft-border: #7fcfff;
+  --accent-soft-fg: #c2e7ff;
+
+  --segmented-active-bg: #004a77;
+  --segmented-active-fg: #c2e7ff;
+  --segmented-active-shadow: none;
+
+  --disabled-bg: #333537;
+  --disabled-fg: #747775;
+  --danger-disabled-bg: #282a2c;
+
+  --danger: #f2b8b5;
+  --danger-bg: #3c2220;
+  --danger-bg-hover: #532c29;
+  --status-error: #f28b82;
+
+  --warning-border: #8c6d1f;
+  --warning-bg: #3b2f10;
+  --warning-fg: #fde293;
+
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --loading-scrim: rgba(19, 19, 20, 0.72);
+  --spinner-track: #3c4043;
+  --spinner-head: #c4c7c5;
+  --hover-subtle-overlay: rgba(255, 255, 255, 0.12);
+
+  --shadow-panel: 0 2px 14px rgba(0, 0, 0, 0.35);
+  --shadow-composer: 0 2px 14px rgba(0, 0, 0, 0.35);
+  --shadow-composer-focus: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --shadow-edit-focus: 0 2px 14px rgba(0, 0, 0, 0.4);
+  --shadow-popover: 0 4px 20px rgba(0, 0, 0, 0.45);
+  --shadow-menu: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-drawer: 4px 0 28px rgba(0, 0, 0, 0.45);
+  --shadow-floating-drawer: 0 8px 32px rgba(0, 0, 0, 0.52);
+}

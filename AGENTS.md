@@ -21,29 +21,31 @@
 
 - 文生图：选画面比例、填主体描述，拿到 MiniMax 的原图。
 - 对话式修改：基于某个版本输入修改要求，得到新版本。
-- 基础像素化：每张原图自动生成同比例的各尺寸像素图，和原图存在同一个目录。
-- 旧数据迁移、token 用量记录和显示。
+- 浏览器端即时像素化：在前端用 Canvas 按同比例目标尺寸即时计算像素图并支持本地下载；本地 `outputs/` 与云端 R2 均只保存原图，不存储派生像素图。
+- 双后端同构架构：本地 `server.py`（Python 标准库 + 本地磁盘）与云端 `worker.js`（Cloudflare Worker + Static Assets + R2）实现完全一致的 API，前端 `web/` 零构建直接复用。
+- 单页双视图 UI（Gemini 风格，支持日/夜间模式切换）：首页居中大圆角输入卡片 + 编辑页左右分栏自适应视口高度；宽屏（`>= 1400px`）左侧常驻 360px 历史侧边栏，非宽屏（`< 1400px`）使用左上角折叠按钮下方的圆角悬浮历史抽屉；支持自定义模型下拉、会话置顶/重命名/删除/Session info 弹窗、Version info 详情弹窗（支持 `↑/↓` 切换版本、Images/Prompt/Usage 分区预览）以及 DeepSeek 异步自动命名。
+- 状态持久化（`outputs/state.json` + 浏览器 `sessionStorage` 标签页隔离）、按请求分目录存储、旧数据迁移、token 用量记录和显示。
+- Git 仓库初始化与 Cloudflare Worker + R2 部署（线上地址 `https://pixel-art-gen.nuosferatu.workers.dev`）。
 
-已写完但**没有实际验证过**（没有证据表明跑过）：
+已写完但**尚未完整回归验证**：
 
-- 首页 / 编辑页单页双视图（Gemini 风格，支持日/夜间模式切换，生成后立即切入编辑页并显示旋转 loading 图标，右上角 info 图标弹出 Prompt 灰色蒙版）。
-- 本地状态持久化（`outputs/state.json`）与左侧绘画历史抽屉（刷新页面不丢失状态，可切换到任意历史会话继续查看或编辑；每条历史支持 `⋮` 菜单进行置顶、重命名和删除会话，置顶单独分组；编辑页顶栏标题旁提供新会话对话框图标按钮）。
-- 模型选择下拉（`MiniMax H3` / `MiniMax H3 Fast`，分别对应 `MiniMax-H3-Image` 和 `MiniMax-H3-Image-Highspeed`）。
-- 生成时保存预设尺寸/比例与初始上传参考图到 `<请求>/inputs/`，并在编辑页以正方形缩略图展示、支持点击模态大图预览与勾选复用。
-- 不可变历史记录（移除了删除和清空按钮）：每个历史版本清晰标注来源（`Edit of #N`）与参考图数量；编辑时额外上传的参考图同步保存到 `<请求>/<id>/refs/`，点击输出区或各历史版本右侧的 `i` 图标弹出 Version info 详情卡片，分区展示 `Images`（当前输出图、来源图片及全部参考图片，均可点击放大预览）、`Prompt`（灰色框内支持 `Submitted` 与对应模型改写后的提示词切换）以及 `Usage`（本次请求的 token 用量与发送图片数明细）。
-- 按请求分目录存储、旧数据搬进请求目录的迁移。
-- 生成时上传参考图、修改时携带多张参考图。
-- Cloudflare Worker + R2 单 Worker 无服务部署（`worker.js` + `wrangler.jsonc`，通过 Workers Static Assets 托管 `web/`，历史、原图与参考图持久化至 R2 Bucket `pixel-art-gen-outputs`；已部署到 `https://pixel-art-gen.nuosferatu.workers.dev`，需配置 Worker Secret `MINIMAX_API_KEY` 后验证生图）。
-- 像素化仅在网页端基于原图即时计算并通过下载按钮本地下载，本地 `outputs/` 与云端 R2 均只保存原图，不存储派生像素图。
+- 生成时上传参考图、修改时携带多张参考图（含初始输入图复用与额外上传参考图落盘到 `<请求>/<id>/refs/`）的端到端实测。
+- 线上 Cloudflare Worker 生产环境的完整生图 / 改图 / R2 持久化验证（需确保 Worker Secret `MINIMAX_API_KEY` 已配置）。
 
 还没做：调色板量化、抠背景、规则检查、M4 视觉评审、Agent 循环、帧动画。见第 9 节。
 
-## 3. 在新机器上跑起来
+## 3. 架构、本地调试与部署
 
-### 3.1 环境
+本项目采用**前后端分离、双后端同构**架构：
+
+- **前端（`web/`）**：原生 HTML / CSS / JS，无任何打包构建步骤；像素化算法在浏览器端基于原图即时计算。
+- **本地后端（`server.py`）**：Python 标准库 `ThreadingHTTPServer` 托管 `web/` 并代理 MiniMax / DeepSeek API，数据读写本地 `outputs/` 目录。适合快速开发与本地调试。
+- **云端后端（`worker.js` + `wrangler.jsonc`）**：单 Cloudflare Worker 全栈部署，通过 Workers Static Assets 托管 `web/`，Worker 处理 `/api/*` 与 `/outputs/*`，所有会话、原图、参考图与状态持久化至 Cloudflare R2 Bucket（`pixel-art-gen-outputs`，绑定名 `OUTPUTS`）。
+
+### 3.1 本地 Python 调试（推荐快速开发）
 
 - Python 3.9 或更高。
-- 第三方依赖只有 **Pillow**。其余全部是标准库，前端没有任何构建步骤和依赖。
+- 第三方依赖只有 **Pillow**（仅保留用于兼容 `server.py` 内置像素化工具函数，实际运行主流程已改为前端像素化）。其余全部是标准库。
 
 ```bash
 conda create -n pixel_art python=3.11
@@ -51,9 +53,7 @@ conda activate pixel_art
 pip install Pillow
 ```
 
-### 3.2 API key
-
-需要一个 MiniMax 的 key，通过环境变量 `MINIMAX_API_KEY` 提供。推荐绑定到 conda 环境上：
+设置 API key（通过环境变量 `MINIMAX_API_KEY` 提供，推荐绑定到 conda 环境）：
 
 ```bash
 conda env config vars set MINIMAX_API_KEY=你的key -n pixel_art
@@ -69,14 +69,14 @@ key 有两种，互不通用，任选其一：
 
 国内站（`minimaxi.com`）和海外站的 key 也不通用。服务默认请求国内站 `https://api.minimax.cn/v1`，用海外 key 时需要设置环境变量 `MINIMAX_BASE_URL`（海外站的具体地址没有核实过，请查官方文档）。
 
-**可选：DeepSeek 自动命名**。设置环境变量 `DEEPSEEK_API_KEY` 后，首次生成图像时会并行调用 DeepSeek（`deepseek-chat`，默认 `https://api.deepseek.com`，可用 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 覆盖）对主体描述提炼简短标题并写入 `<请求>/meta.json`；未设置或调用失败时静默跳过，不影响生图。
+**可选：DeepSeek 自动命名**。设置环境变量 `DEEPSEEK_API_KEY` 后，首次生成图像时前端会并行调用 `POST /api/summarize_title`（内部调用 DeepSeek `deepseek-chat`，默认 `https://api.deepseek.com`，可用 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 覆盖）对主体描述提炼简短标题并写入 `<请求>/meta.json`；未设置或调用失败时静默跳过，不影响生图。
 
 ```bash
 conda env config vars set DEEPSEEK_API_KEY=你的key -n pixel_art
 conda deactivate && conda activate pixel_art
 ```
 
-### 3.3 启动
+启动本地服务：
 
 ```bash
 conda activate pixel_art
@@ -84,6 +84,55 @@ python server.py            # 默认 8000 端口；python server.py 8080 可换�
 ```
 
 打开 `http://127.0.0.1:8000`。改了 `server.py` 要重启服务；只改 `web/` 下的文件刷新页面即可。
+
+### 3.2 本地 Cloudflare Worker 仿真调试
+
+需要 Node.js（已通过 `package.json` 安装 `wrangler ^4.0.0`）：
+
+```bash
+npm install
+```
+
+在项目根目录新建 `.dev.vars`（已被 `.gitignore` 忽略，不要提交）用于本地 Worker 环境变量：
+
+```dotenv
+MINIMAX_API_KEY=你的key
+# 可选：
+# DEEPSEEK_API_KEY=你的key
+# MINIMAX_BASE_URL=https://api.minimax.cn/v1
+```
+
+启动 Wrangler 本地仿真环境（同时模拟 Static Assets 与本地 R2 Bucket，数据保存在 `.wrangler/`）：
+
+```bash
+npm run dev                 # 等价于 wrangler dev
+```
+
+### 3.3 云端部署（Cloudflare Workers + R2）
+
+项目已配置好 `wrangler.jsonc`：
+
+- Worker 名称：`pixel-art-gen`
+- 入口文件：`worker.js`
+- 静态资源：`./web`（binding: `ASSETS`）
+- R2 存储桶：`pixel-art-gen-outputs`（binding: `OUTPUTS`）
+
+首次部署或更换密钥时，通过 Wrangler 设置线上 Secrets：
+
+```bash
+npx wrangler login
+npx wrangler secret put MINIMAX_API_KEY
+# 可选：开启自动会话命名
+npx wrangler secret put DEEPSEEK_API_KEY
+```
+
+部署到线上：
+
+```bash
+npm run deploy              # 等价于 wrangler deploy
+```
+
+线上访问地址：`https://pixel-art-gen.nuosferatu.workers.dev`。改完 `web/` 或 `worker.js` 后直接执行 `npm run deploy` 即可全量更新前后端。
 
 ### 3.4 验证 key 是否可用
 
@@ -171,72 +220,69 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.minimax.cn/v1/models \
 ## 6. 代码结构
 
 ```
-server.py        本地服务：托管页面、转发 MiniMax 请求、生成像素图、管理历史
-worker.js        Cloudflare Worker 后端：通过 Static Assets 托管页面，转发 MiniMax/DeepSeek 请求，用 R2 持久化历史与图片
-wrangler.jsonc   Cloudflare Worker 配置（绑定 R2 Bucket `pixel-art-gen-outputs` 与 `./web` 静态资源）
-package.json     仅用于安装 Wrangler CLI（`npm run deploy`）
-web/index.html   页面结构
-web/app.js       页面逻辑（原生 JavaScript，无框架；在浏览器端基于原图即时 Canvas 像素化并支持本地下载）
-web/style.css    样式
-outputs/         运行时数据，见 6.3（Git 仅保留原图、参考图与元数据，忽略派生像素图）
-AGENTS.md        本文档
+server.py            本地服务：托管页面、转发 MiniMax/DeepSeek 请求、本地磁盘持久化历史
+worker.js            Cloudflare Worker 后端：通过 Static Assets 托管页面，转发 MiniMax/DeepSeek 请求，用 R2 持久化历史与图片
+wrangler.jsonc       Cloudflare Worker 配置（绑定 R2 Bucket `pixel-art-gen-outputs` 与 `./web` 静态资源）
+package.json         安装 Wrangler CLI（`npm run dev` 本地仿真、`npm run deploy` 云端部署）
+web/index.html       页面结构
+web/app.js           页面逻辑（原生 JavaScript，无框架；在浏览器端基于原图即时 Canvas 像素化并支持本地下载）
+web/style.css        样式（Gemini 风格日/夜间 Design Tokens 与响应式布局）
+outputs/             本地运行时数据，见 6.3（Git 仅保留原图、参考图与元数据，忽略派生像素图）
+.agents/skills/      项目内置 Agent Skills（含当前 UI 设计风格规范）
+AGENTS.md            本文档
 ```
 
-项目目前不是 git 仓库。`outputs/` 是运行时数据，换机器时不需要带走；如果以后建仓库，应该忽略它。
+项目已托管为 Git 仓库，`.gitignore` 忽略了 `node_modules/`、`.wrangler/`、`.dev.vars`、`__pycache__/` 以及旧版派生像素图（`outputs/*/*/*x*.png`），保留 `outputs/` 下的原图、参考图与元数据。
 
-**为什么不是纯静态页面**：浏览器读不到环境变量，key 也不应该出现在前端，所以由 `server.py` 托管页面并转发请求。
+**为什么不是纯静态页面**：浏览器读不到环境变量，key 也不应该出现在前端，所以由 `server.py`（本地）或 `worker.js`（Cloudflare Worker）托管页面并转发请求。
 
-**语言约定**：页面文字和本地接口返回的错误信息用英文；代码注释、发给模型的提示词、本文档用中文。
+**语言约定**：页面文字和接口返回的错误信息用英文；代码注释、发给模型的提示词、本文档用中文。
 
-### 6.1 `server.py` 的主要部分
+### 6.1 后端主要部分（`server.py` 与 `worker.js` 对称实现）
 
 | 名称 | 作用 |
 |---|---|
 | `SHAPE_OPTIONS` | 生成时可选的画面比例和对应的请求尺寸 |
-| `TARGET_SIZES` | 像素图的目标尺寸列表 |
-| `build_generate_prompt` / `build_edit_prompt` | 拼提示词。**调整提示词约束就改这两个函数** |
-| `pixelate` | 像素化算法 |
-| `write_pixel_images` | 为一张原图生成所有同比例的像素图 |
-| `call_minimax` | 发 HTTP 请求，处理鉴权和错误 |
-| `request_image` | 有参考图走编辑接口，没有走文生图接口；解析响应取出图片 |
-| `save_entry` | 存原图、生成像素图、追加历史记录 |
-| `current_session` / `create_session` | 找到或新建当前的请求目录 |
-| `migrate_outputs` | 启动时把旧布局的 `outputs/` 整体搬进一个请求目录 |
-| `handle_generate` / `handle_edit` / `handle_clear` / `handle_new_session` | 本地接口的处理函数 |
-| `Handler` | HTTP 路由和静态文件 |
+| `TARGET_SIZES` | 像素图的目标尺寸列表（通过 `/api/config` 下发给前端计算） |
+| `build_generate_prompt` / `build_edit_prompt` | 拼提示词。**调整提示词约束时需同步修改 `server.py` 和 `worker.js`** |
+| `call_minimax` / `request_image` | 发 HTTP 请求，有参考图走编辑接口，没有走文生图接口；解析响应取出图片 |
+| `summarize_session_title` | 调用 DeepSeek 对首次生图描述提炼简短会话标题 |
+| `save_entry` | 只落盘原图 `original.png`（及编辑时的额外参考图 `refs/`）并追加历史记录，不再在后端生成像素图 |
+| `list_sessions` / `resolve_session_dir` | 会话列表聚合（置顶排序）与定位 |
+| `migrate_outputs` | 仅 `server.py`：启动时把旧布局的 `outputs/` 整体搬进一个请求目录 |
+| `handle_generate` / `handle_edit` / `handle_summarize_title` / `handle_rename_session` / `handle_pin_session` / `handle_delete_session` / `handle_save_state` | 各接口处理函数 |
 
-### 6.2 本地接口
+### 6.2 API 接口（`server.py` 与 `worker.js` 完全一致）
 
 | 方法和路径 | 请求体 | 返回 |
 |---|---|---|
-| `GET /api/config` | | 画面比例选项、参考图上限、默认模型及可选模型配置 `models`、是否读到了 key |
+| `GET /api/config` | | 画面比例选项、目标像素尺寸 `target_sizes`、参考图上限、默认模型及可选模型配置 `models`、是否读到了 key |
 | `GET /api/sessions` | | 所有非空历史请求的摘要列表（置顶优先，其余按时间倒序，含标题、置顶状态、版本数、缩略图、尺寸） |
 | `GET /api/history` | 可选 `?session=<目录名>` | 指定或当前请求：`{"session": 目录名或 null, "entries": 历史记录数组, "meta": 会话元数据, "ui_state": 本地保存状态}` |
-| `POST /api/state` | 当前页面、会话、选中版本、视图、勾选及草稿等 | 合并写入 `outputs/state.json` 并返回最新状态 |
-| `POST /api/generate` | `model`、`shape_id`、`subject`、`prompt_enhance`、`uploads` | `{"session": 目录名, "entry": 新的历史记录}`（若当前请求已有记录则自动新建请求目录） |
+| `POST /api/state` | 当前页面、会话、选中版本、视图、勾选及草稿等 | 合并写入 `state.json` 并返回最新状态 |
+| `POST /api/generate` | `model`、`shape_id`、`subject`、`prompt_enhance`、`uploads` | `{"session": 目录名, "entry": 新的历史记录, "meta": 会话元数据}`（若当前请求已有记录则自动新建请求目录） |
 | `POST /api/edit` | `session`、`model`、`parent_id`、`instruction`、`reference_ids`、`input_ids`、`uploads` | 新的历史记录（同时将额外上传参考图存至 `<请求>/<id>/refs/`） |
+| `POST /api/summarize_title` | `subject` | `{"title": "提炼后的简短标题或空字符串"}`（前端在生图时并行异步调用） |
 | `POST /api/session` | `{}` | 若当前目录为空则直接复用，否则新建一个请求，返回格式同 `/api/history` |
 | `POST /api/session/rename` | `session`、`title` | 更新 `<请求>/meta.json` 中的自定义会话名称（空值恢复默认） |
 | `POST /api/session/pin` | `session`、`pinned` | 置顶或取消置顶指定会话 |
-| `POST /api/session/delete` | `session` | 删除整个指定会话目录（若为当前会话则同步重置回首页） |
+| `POST /api/session/delete` | `session` | 删除整个指定会话目录/前缀（若为当前会话则同步重置回首页） |
 | `GET /outputs/<请求>/<路径>` | | 图片文件（`.png`/`.jpg`/`.jpeg`/`.webp`） |
 
 `uploads` 可以是 data URI 字符串数组或 `{"name", "data_url"}` 对象数组。生成时上传的参考图会保存到 `<请求>/inputs/`，编辑时额外上传的参考图会保存到 `<请求>/<id>/refs/`，便于历史版本随时追溯预览。出错时返回 `{"error": "……"}` 和对应的 HTTP 状态码。
 
-### 6.3 存储
+### 6.3 存储（本地 `outputs/` 与云端 R2 同构）
 
-分两层：一次"请求"（代码里叫 session）是 `outputs/` 下的一个一级目录；请求里的每个版本是一个子目录，原图和它的像素图放在一起。
+分两层：一次"请求"（代码里叫 session）是一级目录/前缀；请求里的每个版本是一个子目录/前缀。**无论本地还是云端 R2，都只存储原图、参考图与 JSON 元数据，不存储派生像素图。**
 
 ```
-outputs/
+outputs/ (或 R2 bucket 根目录)
   state.json                     当前完整的绘画与界面状态（刷新恢复用）
   <请求>/history.json            这次请求的所有版本记录
-  <请求>/meta.json               会话自定义名称与置顶状态（有修改时创建）
+  <请求>/meta.json               会话自定义名称与置顶状态（有修改或自动命名时创建）
   <请求>/inputs/input-01.png     生成时上传的初始参考图（按原格式保存，供编辑页展示和复用）
   <请求>/<id>/original.png       MiniMax 返回的原图，一个字节都不改
   <请求>/<id>/refs/ref-01.png    修改时额外上传的参考图（按原格式保存，供历史版本追溯预览）
-  <请求>/<id>/16x32.png          像素图，真实的目标尺寸
-  <请求>/<id>/32x64.png
 ```
 
 - 请求目录名形如 `20261206-185012-a1b2`，版本目录名形如 `20261206-182825-19793e`，都是时间加随机后缀。
@@ -282,7 +328,7 @@ outputs/
 
 ### 6.5 像素化算法
 
-`pixelate(image, width, height)`：把原图按目标尺寸分成格子，每格取**出现最多的颜色**。
+像素化已迁移至浏览器端 `web/app.js` 的 `pixelateImageData(sourceData, sourceWidth, sourceHeight, width, height)`（与 `server.py` 保留的 `pixelate` 算法一致）：把原图按目标尺寸分成格子，每格取**出现最多的颜色**，生成 Canvas data URL 缓存在前端内存中供预览与下载，不写入磁盘或 R2。
 
 - 用"出现最多"而不是"平均"：平均会在色块交界处混出原图里没有的中间色，边缘发灰。
 - 投票前先把颜色的每个通道抹掉低 3 位，把相近的颜色归为一类，避免细微色差分散票数；胜出的那一类里再取出现最多的原始颜色，保证不产生原图里没有的颜色。
@@ -290,22 +336,26 @@ outputs/
 
 ### 6.6 页面
 
-采用单页内切换（URL 不变），参考 Gemini 风格（支持右上角一键切换日/夜间模式），分为两个页面（`main` 元素上的 `home` 和 `editor` 类，在 `app.js` 的 `setPage` 里切换），并通过左上角菜单按钮滑出左侧 **History** 抽屉在新建与历史绘画之间自由切换：
+采用单页内切换（URL 不变），Gemini 风格（支持日/夜间模式切换，完整 UI 设计规范已沉淀为 Skill：`.agents/skills/gemini-studio-ui/SKILL.md`），分为两个页面（`main` 元素上的 `home` 和 `editor` 类，在 `app.js` 的 `setPage` 里切换），并根据视口宽度自适应导航形态：
 
-- **首页（Home）**：极简居中的大圆角输入卡片，包含主体描述、正方形上传参考图（点击弹出模态大图预览、左下角细边框 checkbox 勾选、右上角 `×` 删除）、`+` 添加参考图按钮、分段胶囊比例选择（悬浮提示请求尺寸）、模型下拉胶囊（`MiniMax H3` / `MiniMax H3 Fast`）和圆形 `↑` 生成按钮。点击生成后立刻进入编辑页。
-- **编辑页（Editor）**：顶部正中央加粗显示当前绘画文件夹名（下方小字显示模型与比例尺寸预设），桌面端自适应浏览器视口高度（图片画布随窗口高度实时等比缩放）。界面分为两栏：
-  - 左边是输出：顶部为分段胶囊视图切换（`Original (WxH)` 与各像素尺寸）、圆形 `i` 详情按钮（打开当前版本的 Version info 卡片）和圆形下载按钮；下方为纯净画布区（加载中显示极简旋转 loading 图标）。
-  - 右边是 Versions & Edits：上方为不可删除的单选历史版本列表（每条标注来源与参考图数，右侧 `i` 按钮弹出详情卡片查看 Prompt 切换、来源图片、全部参考图片以及 token 用量与发送图片数明细，图片均可点击放大预览）；下方为迷你圆角修改会话框（顶部统一展示初始上传参考图和本次新上传参考图，左侧 `+` 添加参考图、右侧 `↑` 发送修改）。
+- **响应式导航**：
+  - 宽屏（`>= 1400px`）：首页与编辑页统一常驻左侧 360px 历史侧边栏（顶部显示衬线品牌标题 `Pixel Art Generator`，左下角常驻主题切换按钮），隐藏折叠菜单按钮。
+  - 非宽屏（`< 1400px`）：点击左上角汉堡菜单按钮，在按钮下方弹出圆角悬浮历史抽屉，主题切换按钮随抽屉显示在其左下角。
+  - 窄屏（`<= 900px`）：编辑页左右分栏自动切换为上下单栏流式布局。
+- **首页（Home）**：视觉重心位于视口正中略偏上，衬线大标题 `What would you like to draw?` 下方为大圆角输入卡片，包含主体描述、正方形上传参考图（点击弹出模态大图预览、左下角细边框 checkbox 勾选、右上角 `×` 删除）、`+` 添加参考图按钮、分段胶囊比例选择（悬浮提示请求尺寸）、Gemini 风格自定义模型下拉菜单（`MiniMax H3` / `MiniMax H3 Fast`）和圆形 `↑` 生成按钮。点击生成后立刻进入编辑页。
+- **编辑页（Editor）**：顶栏居中胶囊按钮展示当前会话标题（点击打开 Session info 弹窗，支持行内重命名），右侧提供新会话图标按钮；桌面端自适应浏览器视口高度（图片画布使用 CSS Container Query `cqw/cqh` 随窗口高度实时等比缩放）。界面分为两栏：
+  - 左边是 Output：顶部为分段胶囊视图切换（`Original (WxH)` 与各像素尺寸）、圆形 `i` 详情按钮（打开当前版本的 Version info 卡片）和圆形下载按钮；下方为纯净画布区（加载中显示极简旋转 loading 图标）。
+  - 右边是 Versions & Edit：上方为不可删除的单选历史版本列表（每条标注来源与参考图数，悬停显示右侧 `i` 按钮弹出 Version info 详情卡片，支持 `↑/↓` 切换版本、查看 Images / Prompt 切换 / Usage 明细，图片均可点击放大预览）；下方为圆角修改会话框（顶部统一展示初始上传参考图和本次新上传参考图，左侧 `+` 添加参考图、右侧 `↑` 发送修改）。
 
-一次请求里只能生成一次，之后都在编辑页里修改。要重新生成，打开左上角历史抽屉点 `New` 回到首页并提交新的 Generate；也可以在抽屉里随时点选任意过往绘画进入编辑页继续查看或修改。
+一次请求里只能生成一次，之后都在编辑页里修改。要重新生成，点击编辑页右上角新会话图标按钮回到首页并提交新的 Generate；也可以在左侧历史列表随时点选任意过往绘画进入编辑页继续查看或修改。
 
-**修改时携带多张图**：一次请求最多 16 张，顺序固定，页面会显示每张图是"Picture 几"，方便在修改要求里引用。历史版本严格单选，只作为基准图；参考图全部来自上传图片。
+**修改时携带多张图**：一次请求最多 16 张，顺序固定，方便在修改要求里按 "图1、图2……" 引用。历史版本严格单选，只作为基准图；参考图全部来自上传图片。
 
 1. Picture 1：当前选中的历史版本，也就是唯一的基准图。
-2. 之后：在 `Initial input images` 里勾选的初始上传输入图。
-3. 最后：在修改面板额外上传并勾选的本地图片。
+2. 之后：勾选的初始上传输入图（来自 `<请求>/inputs/`）。
+3. 最后：在修改面板额外上传并勾选的本地图片（提交后落盘至 `<请求>/<id>/refs/`）。
 
-**上传的参考图**：选择文件后，图片以和历史版本相同的长条卡片显示在上传框下方（复选框、缩略图、文件名），默认勾选，只有勾选的才会随请求发送。多次选择会累加。生成时勾选上传的参考图会落盘保存到 `<请求>/inputs/`；修改面板额外上传的参考图只保存在页面内存里（`state.uploads.edit`），刷新页面就没了，也不会写入 `outputs/`。修改成功后会自动取消所有参考图的勾选，卡片保留。
+**上传的参考图**：选择文件后，图片以正方形缩略图瓷砖显示在输入框上方（点击放大预览、左下角复选框、右上角 `×` 删除），默认勾选，只有勾选的才会随请求发送。多次选择会累加。修改成功后会自动取消所有参考图的勾选，缩略图保留便于复用。
 
 ## 7. 提示词策略
 
@@ -351,7 +401,7 @@ Q 版扁平卡通风格的游戏角色素材：{主体描述}。
 
 ### 9.1 完成当前功能的验证
 
-- 试一次生成时上传参考图、一次携带多张图的修改、一次 Clear，确认都正常。
+- 试一次生成时上传参考图、一次携带多张图的修改，确认本地与线上 Worker + R2 均正常。
 - 观察模型是否真的按"图1、图2"的编号理解多张参考图。
 
 ### 9.2 后处理
