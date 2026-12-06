@@ -548,7 +548,7 @@ def save_entry_ref_images(entry_dir, uploads):
 
 
 def save_entry(session_dir, image_bytes, fields, extra_uploads=None):
-    """把原图和它的像素图存进 <请求目录>/<id>/，并追加一条历史记录，返回这条记录。"""
+    """把原图存进 <请求目录>/<id>/，并追加一条历史记录，返回这条记录（像素图仅在网页端即时计算，不落盘）。"""
     entry_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
     entry_dir = session_dir / entry_id
     entry_dir.mkdir(parents=True)
@@ -559,7 +559,7 @@ def save_entry(session_dir, image_bytes, fields, extra_uploads=None):
     entry = {
         "id": entry_id,
         "image": f"/outputs/{session_dir.name}/{entry_id}/{ORIGINAL_NAME}",
-        "pixels": write_pixel_images(entry_dir),
+        "pixels": {},
         "actual_size": png_size(image_bytes),
         **extra_fields,
     }
@@ -863,6 +863,7 @@ class Handler(BaseHTTPRequestHandler):
                         {"id": shape_id, **shape}
                         for shape_id, shape in SHAPE_OPTIONS.items()
                     ],
+                    "target_sizes": TARGET_SIZES,
                     "max_reference_images": MAX_REFERENCE_IMAGES,
                     "model": IMAGE_MODEL,
                     "models": MODEL_OPTIONS,

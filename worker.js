@@ -3,8 +3,8 @@
  *
  * - 通过 Workers Static Assets 托管 web/ 静态页面。
  * - 将生图/改图请求转发给 MiniMax，API key 从 Worker Secrets 读取。
- * - 将所有会话、原图、参考图、像素图和 UI 状态持久化到 Cloudflare R2（binding: OUTPUTS）。
- * - 像素化在浏览器端 Canvas 完成，并通过 /api/pixels 回传保存到 R2，避免占用 Worker CPU/内存。
+ * - 将所有会话、原图、参考图和 UI 状态持久化到 Cloudflare R2（binding: OUTPUTS）。
+ * - 像素化图片不在云端存储，仅在浏览器端基于原图即时计算并供本地下载。
  */
 
 const HISTORY_NAME = "history.json";
@@ -710,45 +710,6 @@ async function handleEdit(env, body) {
   return entry;
 }
 
-async function handleSavePixels(env, body) {
-  const bucket = env.OUTPUTS;
-  const sessionName = String(body.session || "").trim();
-  const entryId = String(body.entry_id || "").trim();
-  const pixelsMap = body.pixels;
-  if (!isSafeSegment(sessionName) || !isSafeSegment(entryId)) {
-    throw new ApiError(400, "Invalid session or entry_id.");
-  }
-  if (!pixelsMap || typeof pixelsMap !== "object") {
-    throw new ApiError(400, "Missing pixels map.");
-  }
-
-  const history = await loadHistory(bucket, sessionName);
-  const target = history.find((e) => e.id === entryId);
-  if (!target) {
-    throw new ApiError(404, "Entry not found.");
-  }
-
-  const savedPixels = { ...(target.pixels || {}) };
-  for (const [sizeName, dataUrl] of Object.entries(pixelsMap)) {
-    if (!/^\d+x\d+$/.test(sizeName)) {
-      continue;
-    }
-    const { mime, bytes } = parseDataUri(dataUrl);
-    if (mime !== "image/png") {
-      continue;
-    }
-    const key = `${sessionName}/${entryId}/${sizeName}.png`;
-    await bucket.put(key, bytes, {
-      httpMetadata: { contentType: "image/png" },
-    });
-    savedPixels[sizeName] = `/outputs/${key}`;
-  }
-
-  target.pixels = savedPixels;
-  await writeHistory(bucket, sessionName, history);
-  return { session: sessionName, entry_id: entryId, pixels: savedPixels };
-}
-
 async function handleRenameSession(env, body) {
   const bucket = env.OUTPUTS;
   const sessionName = await resolveSessionName(bucket, body.session);
@@ -923,9 +884,6 @@ export default {
         }
         if (path === "/api/edit") {
           return jsonResponse(await handleEdit(env, body));
-        }
-        if (path === "/api/pixels") {
-          return jsonResponse(await handleSavePixels(env, body));
         }
         if (path === "/api/summarize_title") {
           const subject = String(body.subject || "").trim();

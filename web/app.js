@@ -1352,13 +1352,12 @@ function pixelateImageData(sourceData, sourceWidth, sourceHeight, width, height)
   return outCanvas.toDataURL("image/png");
 }
 
-// 当后端（如 Cloudflare Worker）未预生成像素图时，在浏览器端计算并回传持久化。
-async function ensureEntryPixels(entry) {
-  if (!entry || !entry.image || Object.keys(entry.pixels || {}).length > 0) {
+// 像素图不在本地或云端存储，统一在网页端基于原图即时计算并缓存在内存中。
+async function ensureEntryPixels(entry, preferredView = null) {
+  if (!entry || !entry.image || entry._pixelsComputed) {
     return;
   }
-  const sessionName = state.session;
-  const cacheKey = `${sessionName || ""}:${entry.id}`;
+  const cacheKey = `${state.session || ""}:${entry.id}`;
   if (pixelatingIds.has(cacheKey)) {
     return;
   }
@@ -1397,26 +1396,11 @@ async function ensureEntryPixels(entry) {
         height
       );
     }
-    if (Object.keys(generated).length === 0) {
-      return;
-    }
     entry.pixels = generated;
+    entry._pixelsComputed = true;
     if (state.currentId === entry.id) {
-      renderViewOptions(entry);
+      renderViewOptions(entry, preferredView);
       renderViewer();
-    }
-    if (sessionName) {
-      requestJson("/api/pixels", {
-        session: sessionName,
-        entry_id: entry.id,
-        pixels: generated,
-      })
-        .then((res) => {
-          if (res && res.pixels) {
-            entry.pixels = res.pixels;
-          }
-        })
-        .catch(() => {});
     }
   } catch {
     // 忽略像素化失败，保持原图可用。
@@ -1430,10 +1414,11 @@ function selectEntry(entryId, preferredView = null) {
   state.referenceIds.delete(entryId);
   const entry = currentEntry();
   if (entry) {
-    renderViewOptions(entry, preferredView);
-    if (Object.keys(entry.pixels || {}).length === 0) {
-      ensureEntryPixels(entry);
+    if (!entry._pixelsComputed) {
+      entry.pixels = {};
+      ensureEntryPixels(entry, preferredView);
     }
+    renderViewOptions(entry, preferredView);
   }
   renderInitialInputs();
   renderEntries();

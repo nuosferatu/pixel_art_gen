@@ -33,7 +33,8 @@
 - 不可变历史记录（移除了删除和清空按钮）：每个历史版本清晰标注来源（`Edit of #N`）与参考图数量；编辑时额外上传的参考图同步保存到 `<请求>/<id>/refs/`，点击输出区或各历史版本右侧的 `i` 图标弹出 Version info 详情卡片，分区展示 `Images`（当前输出图、来源图片及全部参考图片，均可点击放大预览）、`Prompt`（灰色框内支持 `Submitted` 与对应模型改写后的提示词切换）以及 `Usage`（本次请求的 token 用量与发送图片数明细）。
 - 按请求分目录存储、旧数据搬进请求目录的迁移。
 - 生成时上传参考图、修改时携带多张参考图。
-- Cloudflare Worker + R2 单 Worker 无服务部署（`worker.js` + `wrangler.jsonc`，通过 Workers Static Assets 托管 `web/`，历史与图片持久化至 R2 Bucket `pixel-art-gen-outputs`，像素化在浏览器端 Canvas 自动计算并回传保存；已部署到 `https://pixel-art-gen.nuosferatu.workers.dev`，需配置 Worker Secret `MINIMAX_API_KEY` 后验证生图）。
+- Cloudflare Worker + R2 单 Worker 无服务部署（`worker.js` + `wrangler.jsonc`，通过 Workers Static Assets 托管 `web/`，历史、原图与参考图持久化至 R2 Bucket `pixel-art-gen-outputs`；已部署到 `https://pixel-art-gen.nuosferatu.workers.dev`，需配置 Worker Secret `MINIMAX_API_KEY` 后验证生图）。
+- 像素化仅在网页端基于原图即时计算并通过下载按钮本地下载，本地 `outputs/` 与云端 R2 均只保存原图，不存储派生像素图。
 
 还没做：调色板量化、抠背景、规则检查、M4 视觉评审、Agent 循环、帧动画。见第 9 节。
 
@@ -175,7 +176,7 @@ worker.js        Cloudflare Worker 后端：通过 Static Assets 托管页面，
 wrangler.jsonc   Cloudflare Worker 配置（绑定 R2 Bucket `pixel-art-gen-outputs` 与 `./web` 静态资源）
 package.json     仅用于安装 Wrangler CLI（`npm run deploy`）
 web/index.html   页面结构
-web/app.js       页面逻辑（原生 JavaScript，无框架；当后端未预生成像素图时自动在浏览器端 Canvas 像素化）
+web/app.js       页面逻辑（原生 JavaScript，无框架；在浏览器端基于原图即时 Canvas 像素化并支持本地下载）
 web/style.css    样式
 outputs/         运行时数据，见 6.3（Git 仅保留原图、参考图与元数据，忽略派生像素图）
 AGENTS.md        本文档
