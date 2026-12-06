@@ -1,5 +1,246 @@
 const ORIGINAL_VIEW = "original";
 const TAB_STATE_KEY = "pixel_art_gen_tab_state";
+const THEME_STORAGE_KEY = "theme";
+const LANG_STORAGE_KEY = "lang";
+
+const I18N = {
+  en: {
+    appTitle: "Pixel Art Generator",
+    drawingHistory: "Menu",
+    toggleHistory: "Menu",
+    newConversation: "New conversation",
+    keyWarning: "MINIMAX_API_KEY is not set. Set it and restart the server.",
+    homeTitle: "What would you like to draw?",
+    subjectLabel: "Subject",
+    subjectPlaceholder: "e.g. a wizard holding a magic staff, a treasure chest, or a forest scene",
+    addRefImages: "Upload reference images",
+    aspectRatio: "Aspect ratio",
+    shapeSizeTooltip: "Generate at {size}",
+    model: "Model",
+    switchModel: "Switch image model",
+    chooseModel: "Choose model",
+    generate: "Generate",
+    generateTooltip: "Generate image",
+    promptTagsAria: "Optional style and subject keywords",
+    output: "Output",
+    original: "Original",
+    viewOriginalTooltip: "View original ({size})",
+    viewOriginalSimple: "View original image",
+    viewPixelTooltip: "View pixel art ({size})",
+    versionInfo: "Version info",
+    download: "Download",
+    downloadTooltip: "Download current image",
+    loading: "Loading",
+    versions: "Versions",
+    edit: "Edit",
+    changeRequest: "Change request",
+    editPlaceholder: "e.g. make the gem red",
+    addExtraRefImages: "Upload reference images",
+    applyEdit: "Apply edit",
+    collapseHistory: "Collapse menu",
+    history: "History",
+    pinned: "Pinned",
+    recent: "Recent",
+    noHistory: "No history yet.",
+    moreActions: "More actions",
+    actionsFor: "Actions for {title}",
+    pin: "Pin",
+    unpin: "Unpin",
+    pinSessionTooltip: "Pin this conversation to top",
+    unpinSessionTooltip: "Unpin this conversation",
+    rename: "Rename",
+    renameSessionTooltip: "Rename this conversation",
+    sessionInfo: "Conversation info",
+    sessionInfoMenu: "Info",
+    sessionInfoMenuTooltip: "View this conversation's info",
+    sessionInfoTooltip: "View conversation info",
+    delete: "Delete",
+    deleteSessionTooltip: "Permanently delete this conversation",
+    clickToZoom: "Click to view full image",
+    confirm: "Confirm",
+    cancel: "Cancel",
+    ok: "OK",
+    save: "Save",
+    close: "Close",
+    closeEsc: "Close (Esc)",
+    imagePreview: "Image preview",
+    images: "Images",
+    prompt: "Prompt",
+    usage: "Usage",
+    prevVersion: "Previous version (↑)",
+    prevVersionAria: "Previous version",
+    nextVersion: "Next version (↓)",
+    nextVersionAria: "Next version",
+    renameSession: "Rename conversation",
+    deleteSessionTitle: "Delete conversation?",
+    deleteSessionMessage: 'Delete "{label}" and all its generated images? This cannot be undone.',
+    includeAsRef: "Include as reference",
+    removeImage: "Remove image",
+    removeNamed: "Remove {name}",
+    draft: "Draft",
+    editOf: "Edit of #{num}",
+    editLabel: "Edit",
+    versionTitle: "Version #{num} · {subtitle}",
+    versionDetails: "Version info",
+    versionDetailsAria: "Version #{num} info",
+    outputTag: "#{num} (Output)",
+    sourceTag: "#{num} (Source)",
+    legacyUploads: "{count} uploaded reference image(s) (not saved in older version).",
+    submitted: "Submitted",
+    submittedPromptTooltip: "Prompt submitted to the model",
+    modelRevised: "Model revised",
+    revisedPromptTooltip: "Model-revised prompt",
+    totalTokens: "Total tokens",
+    input: "Input",
+    outputLabel: "Output",
+    imagesSent: "Images sent",
+    tokenUsage: "Token usage",
+    notRecorded: "Not recorded",
+    textTokens: "text {count}",
+    imageTokens: "image {count}",
+    infoName: "Name",
+    infoFolder: "Folder",
+    infoModel: "Model",
+    infoRatio: "Aspect ratio",
+    infoKeywords: "Keywords",
+    infoVersions: "Versions",
+    infoCreated: "Created",
+    infoUpdated: "Last updated",
+    creating: "Creating...",
+    switchToDark: "Switch to dark mode",
+    switchToLight: "Switch to light mode",
+    switchLangLabel: "中",
+    switchLangTitle: "切换为简体中文",
+    errSubjectEmpty: "Please describe what to draw.",
+    errInstructionEmpty: "Please describe the change.",
+    errTooManyRefs: "At most {max} reference images are allowed.",
+    errTooManyImages: "At most {max} images are allowed per request.",
+    errLoadHistory: "Failed to load history: {message}",
+    errInit: "Failed to initialize: {message}",
+    errRequestFailed: "Request failed (HTTP {status})",
+    errReadFile: "Could not read {name}",
+    generatingText: "Generating...",
+    editingText: "Generating...",
+  },
+  zh: {
+    appTitle: "Pixel Art Generator",
+    drawingHistory: "菜单",
+    toggleHistory: "菜单",
+    newConversation: "新建会话",
+    keyWarning: "未设置环境变量 MINIMAX_API_KEY，请设置后重启服务。",
+    homeTitle: "想画点什么？",
+    subjectLabel: "主体描述",
+    subjectPlaceholder: "例如：手持魔法杖的法师、宝箱或森林场景",
+    addRefImages: "上传参考图",
+    aspectRatio: "画面比例",
+    shapeSizeTooltip: "生成尺寸 {size}",
+    model: "模型",
+    switchModel: "切换图像生成模型",
+    chooseModel: "选择模型",
+    generate: "生成",
+    generateTooltip: "生成图片",
+    promptTagsAria: "可选风格与主体关键字",
+    output: "输出",
+    original: "原图",
+    viewOriginalTooltip: "查看原图（{size}）",
+    viewOriginalSimple: "查看原图",
+    viewPixelTooltip: "查看像素图（{size}）",
+    versionInfo: "版本信息",
+    download: "下载",
+    downloadTooltip: "下载当前图片",
+    loading: "加载中",
+    versions: "版本历史",
+    edit: "修改",
+    changeRequest: "修改要求",
+    editPlaceholder: "例如：把宝石改成红色",
+    addExtraRefImages: "上传参考图",
+    applyEdit: "提交修改",
+    collapseHistory: "收起菜单",
+    history: "历史记录",
+    pinned: "已置顶",
+    recent: "最近",
+    noHistory: "暂无历史记录。",
+    moreActions: "更多操作",
+    actionsFor: "{title} 的更多操作",
+    pin: "置顶",
+    unpin: "取消置顶",
+    pinSessionTooltip: "置顶此会话",
+    unpinSessionTooltip: "取消置顶此会话",
+    rename: "重命名",
+    renameSessionTooltip: "重命名此会话",
+    sessionInfo: "会话信息",
+    sessionInfoMenu: "会话信息",
+    sessionInfoMenuTooltip: "查看此会话信息",
+    sessionInfoTooltip: "查看会话信息",
+    delete: "删除",
+    deleteSessionTooltip: "永久删除此会话及图片",
+    clickToZoom: "点击查看大图",
+    confirm: "确认",
+    cancel: "取消",
+    ok: "确定",
+    save: "保存",
+    close: "关闭",
+    closeEsc: "关闭（Esc）",
+    imagePreview: "图片预览",
+    images: "图片",
+    prompt: "提示词",
+    usage: "用量",
+    prevVersion: "上一个版本（↑）",
+    prevVersionAria: "上一个版本",
+    nextVersion: "下一个版本（↓）",
+    nextVersionAria: "下一个版本",
+    renameSession: "重命名会话",
+    deleteSessionTitle: "删除会话？",
+    deleteSessionMessage: "确定删除“{label}”及其所有生成的图片吗？此操作无法撤销。",
+    includeAsRef: "作为参考图发送",
+    removeImage: "移除图片",
+    removeNamed: "移除 {name}",
+    draft: "初稿",
+    editOf: "基于 #{num} 修改",
+    editLabel: "修改",
+    versionTitle: "版本 #{num} · {subtitle}",
+    versionDetails: "版本信息",
+    versionDetailsAria: "版本 #{num} 信息",
+    outputTag: "#{num}（输出）",
+    sourceTag: "#{num}（原图）",
+    legacyUploads: "包含 {count} 张上传参考图（旧版本未保存文件）。",
+    submitted: "发送内容",
+    submittedPromptTooltip: "实际发送给模型的提示词",
+    modelRevised: "模型改写",
+    revisedPromptTooltip: "模型增强改写后的提示词",
+    totalTokens: "总 Tokens",
+    input: "输入",
+    outputLabel: "输出",
+    imagesSent: "发送图片数",
+    tokenUsage: "Token 用量",
+    notRecorded: "未记录",
+    textTokens: "文本 {count}",
+    imageTokens: "图片 {count}",
+    infoName: "名称",
+    infoFolder: "目录",
+    infoModel: "模型",
+    infoRatio: "画面比例",
+    infoKeywords: "关键字",
+    infoVersions: "版本数",
+    infoCreated: "创建时间",
+    infoUpdated: "最后更新",
+    creating: "创建中…",
+    switchToDark: "切换到夜间模式",
+    switchToLight: "切换到日间模式",
+    switchLangLabel: "EN",
+    switchLangTitle: "Switch to English",
+    errSubjectEmpty: "请输入想要绘制的内容。",
+    errInstructionEmpty: "请输入修改要求。",
+    errTooManyRefs: "最多只能上传 {max} 张参考图。",
+    errTooManyImages: "单次请求最多只能携带 {max} 张图片。",
+    errLoadHistory: "加载历史记录失败：{message}",
+    errInit: "初始化失败：{message}",
+    errRequestFailed: "请求失败（HTTP {status}）",
+    errReadFile: "无法读取文件 {name}",
+    generatingText: "生成中…",
+    editingText: "生成中…",
+  },
+};
 
 const DEFAULT_TARGET_SIZES = [
   { width: 16, height: 16 },
@@ -14,8 +255,11 @@ const DEFAULT_TARGET_SIZES = [
 const pixelatingIds = new Set();
 
 const state = {
+  lang: "en",
   shapes: [],
   targetSizes: DEFAULT_TARGET_SIZES,
+  promptTags: [],
+  selectedTags: new Set(),
   models: [],
   sessions: [],
   maxReferenceImages: 16,
@@ -37,7 +281,44 @@ const state = {
 
 let saveStateTimer = null;
 let activeMenuSession = null;
+let activeSessionInfoTarget = null;
 let dialogResolver = null;
+
+function isZh() {
+  return state.lang === "zh";
+}
+
+function t(key, vars = null) {
+  const dict = I18N[state.lang] || I18N.en;
+  let text = dict[key] !== undefined ? dict[key] : I18N.en[key] || key;
+  if (vars) {
+    Object.entries(vars).forEach(([k, v]) => {
+      text = text.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return text;
+}
+
+function shapeLabel(shape) {
+  if (!shape) {
+    return "";
+  }
+  return isZh() && shape.label_zh ? shape.label_zh : shape.label || shape.id || "";
+}
+
+function tagLabel(tag) {
+  if (!tag) {
+    return "";
+  }
+  return isZh() && tag.label_zh ? tag.label_zh : tag.label || tag.id || "";
+}
+
+function tagDescription(tag) {
+  if (!tag) {
+    return "";
+  }
+  return isZh() && tag.description_zh ? tag.description_zh : tag.description || "";
+}
 
 function autoResizeDialogInput() {
   const inputEl = el("dialog-input");
@@ -134,6 +415,63 @@ function sessionInputs() {
   return (root && root.input_images) || [];
 }
 
+function selectedTagIds() {
+  return state.promptTags
+    .filter((tag) => state.selectedTags.has(tag.id))
+    .map((tag) => tag.id);
+}
+
+function formatTagLabels(tagIds) {
+  if (!Array.isArray(tagIds) || !tagIds.length) {
+    return "";
+  }
+  const labelMap = new Map(state.promptTags.map((tag) => [tag.id, tagLabel(tag)]));
+  const sep = isZh() ? "、" : ", ";
+  return tagIds.map((id) => labelMap.get(id) || id).join(sep);
+}
+
+function renderPromptTags() {
+  const container = el("prompt-tags");
+  if (!container) {
+    return;
+  }
+  container.replaceChildren();
+  if (!state.promptTags.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  state.promptTags.forEach((tag) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "prompt-tag";
+    const isSelected = state.selectedTags.has(tag.id);
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    button.textContent = tagLabel(tag);
+    const desc = tagDescription(tag);
+    if (desc) {
+      button.dataset.tooltip = desc;
+    }
+    button.disabled = state.busy;
+    button.addEventListener("click", () => {
+      if (state.busy) {
+        return;
+      }
+      if (state.selectedTags.has(tag.id)) {
+        state.selectedTags.delete(tag.id);
+      } else {
+        state.selectedTags.add(tag.id);
+      }
+      const nextSelected = state.selectedTags.has(tag.id);
+      button.classList.toggle("selected", nextSelected);
+      button.setAttribute("aria-pressed", nextSelected ? "true" : "false");
+      persistUiState(true);
+    });
+    container.append(button);
+  });
+}
+
 function setBusy(busy) {
   state.busy = busy;
   el("generate-button").disabled = busy;
@@ -141,6 +479,9 @@ function setBusy(busy) {
   el("edit-button").disabled = busy || !currentEntry();
   el("instruction").disabled = busy;
   el("edit-files").disabled = busy;
+  document.querySelectorAll("#prompt-tags .prompt-tag").forEach((btn) => {
+    btn.disabled = busy;
+  });
   const editComposer = document.querySelector(".edit-composer");
   if (editComposer) {
     editComposer.classList.toggle("is-disabled", busy);
@@ -160,6 +501,7 @@ function buildUiStatePayload() {
     subject: el("subject").value,
     shape_id: checkedValue("shape"),
     model: el("model-select").value,
+    tags: selectedTagIds(),
   };
 }
 
@@ -228,7 +570,7 @@ function updateHeaderSessionTitle() {
     state.session ||
     "";
   nameEl.textContent = displayName;
-  centerBtn.title = displayName ? `${displayName} · Click for session info` : "Session info";
+  centerBtn.dataset.tooltip = t("sessionInfoTooltip");
   centerBtn.disabled = !state.session && !state.pendingSession;
 }
 
@@ -266,7 +608,9 @@ function openSessionMenu(item, anchorOrEvent) {
     return;
   }
   activeMenuSession = item;
-  el("session-menu-pin").textContent = item.pinned ? "Unpin" : "Pin";
+  const pinItem = el("session-menu-pin");
+  pinItem.textContent = item.pinned ? t("unpin") : t("pin");
+  pinItem.dataset.tooltip = item.pinned ? t("unpinSessionTooltip") : t("pinSessionTooltip");
   menu.hidden = false;
 
   const menuHeight = menu.offsetHeight || 152;
@@ -289,19 +633,26 @@ function openSessionMenu(item, anchorOrEvent) {
   menu.style.left = `${left}px`;
 }
 
-function inferShapeLabel(shapeId, shapeLabel, sizeText) {
-  if (shapeLabel) {
-    return shapeLabel;
-  }
+function inferShapeLabel(shapeId, shapeLabelText, sizeText) {
   if (shapeId) {
     const matched = state.shapes.find((item) => item.id === shapeId);
-    return matched ? matched.label : shapeId;
+    if (matched) {
+      return shapeLabel(matched);
+    }
   }
   if (sizeText) {
     const matched = state.shapes.find((item) => item.output_size === sizeText);
     if (matched) {
-      return matched.label;
+      return shapeLabel(matched);
     }
+  }
+  if (shapeLabelText) {
+    return shapeLabelText;
+  }
+  if (shapeId) {
+    return shapeId;
+  }
+  if (sizeText) {
     const [w, h] = sizeText.split("x").map(Number);
     if (w && h) {
       const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -338,7 +689,7 @@ function createSessionRow(item) {
   if (item.pinned) {
     const pin = document.createElement("span");
     pin.className = "session-pin-badge";
-    pin.title = "Pinned";
+    pin.title = t("pinned");
     pin.innerHTML =
       '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">' +
       '<path d="M16 3l5 5-2 2-2-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-2 2-2z"></path></svg>';
@@ -369,8 +720,8 @@ function createSessionRow(item) {
   const moreBtn = document.createElement("button");
   moreBtn.type = "button";
   moreBtn.className = "icon-button session-more";
-  moreBtn.title = "More actions";
-  moreBtn.setAttribute("aria-label", `Actions for ${item.title}`);
+  moreBtn.dataset.tooltip = t("moreActions");
+  moreBtn.setAttribute("aria-label", t("actionsFor", { title: item.title }));
   moreBtn.innerHTML =
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' +
     '<circle cx="12" cy="5" r="1.7"></circle>' +
@@ -399,10 +750,10 @@ function renderSessionList() {
   const list = el("session-list");
   list.replaceChildren();
   if (state.sessions.length === 0) {
-    list.append(createSessionGroupHeader("Recent"));
+    list.append(createSessionGroupHeader(t("recent")));
     const empty = document.createElement("li");
     empty.className = "session-empty-item";
-    empty.textContent = "No history yet.";
+    empty.textContent = t("noHistory");
     list.append(empty);
     return;
   }
@@ -410,11 +761,11 @@ function renderSessionList() {
   const recent = state.sessions.filter((item) => !item.pinned);
 
   if (pinned.length > 0) {
-    list.append(createSessionGroupHeader("Pinned"));
+    list.append(createSessionGroupHeader(t("pinned")));
     pinned.forEach((item) => list.append(createSessionRow(item)));
   }
   if (recent.length > 0) {
-    list.append(createSessionGroupHeader("Recent", pinned.length > 0));
+    list.append(createSessionGroupHeader(t("recent"), pinned.length > 0));
     recent.forEach((item) => list.append(createSessionRow(item)));
   }
 }
@@ -445,10 +796,10 @@ async function renameSession(item) {
   }
   closeSessionMenu();
   const nextTitle = await showDialog({
-    title: "Rename session",
+    title: t("renameSession"),
     inputValue: item.custom_title || item.title || "",
     placeholder: item.session,
-    okLabel: "Save",
+    okLabel: t("save"),
   });
   if (nextTitle === null) {
     return;
@@ -476,9 +827,9 @@ async function deleteSessionByName(sessionName, displayTitle = "") {
   closeSessionMenu();
   const label = displayTitle || sessionName;
   const confirmed = await showDialog({
-    title: "Delete session?",
-    message: `Delete "${label}" and all its generated images? This cannot be undone.`,
-    okLabel: "Delete",
+    title: t("deleteSessionTitle"),
+    message: t("deleteSessionMessage", { label }),
+    okLabel: t("delete"),
     danger: true,
   });
   if (!confirmed) {
@@ -515,7 +866,7 @@ async function refreshSessions() {
     state.sessions = data.sessions || [];
     renderSessionList();
   } catch (error) {
-    setStatus(`Failed to load history: ${error.message}`, true);
+    setStatus(t("errLoadHistory", { message: error.message }), true);
   }
 }
 
@@ -571,7 +922,7 @@ async function requestJson(url, body) {
   const response = await fetch(url, options);
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (HTTP ${response.status})`);
+    throw new Error(data.error || t("errRequestFailed", { status: response.status }));
   }
   return data;
 }
@@ -580,7 +931,7 @@ function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.onerror = () => reject(new Error(t("errReadFile", { name: file.name })));
     reader.readAsDataURL(file);
   });
 }
@@ -634,18 +985,18 @@ function createUploadTile({ src, name, checked, readonly = false, onToggle, onRe
   const item = document.createElement("li");
   item.className = "upload-tile";
   item.classList.toggle("unchecked", !readonly && !checked);
-  item.title = name;
 
   const thumbnail = document.createElement("img");
   thumbnail.src = src;
   thumbnail.alt = name;
+  thumbnail.dataset.tooltip = t("clickToZoom");
   thumbnail.addEventListener("click", () => openImageModal(src, name));
   item.append(thumbnail);
 
   if (!readonly) {
     const checkboxWrap = document.createElement("label");
     checkboxWrap.className = "tile-check";
-    checkboxWrap.title = "Include as reference";
+    checkboxWrap.dataset.tooltip = t("includeAsRef");
     checkboxWrap.addEventListener("click", (event) => event.stopPropagation());
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -664,8 +1015,8 @@ function createUploadTile({ src, name, checked, readonly = false, onToggle, onRe
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "tile-remove";
-    removeBtn.title = "Remove image";
-    removeBtn.setAttribute("aria-label", `Remove ${name}`);
+    removeBtn.dataset.tooltip = t("removeImage");
+    removeBtn.setAttribute("aria-label", t("removeNamed", { name }));
     removeBtn.innerHTML =
       '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" ' +
       'stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
@@ -792,7 +1143,10 @@ function renderShapeOptions(selectedShapeId = null) {
     "shape",
     state.shapes.map((shape) => ({
       value: shape.id,
-      text: shape.label,
+      text: shapeLabel(shape),
+      tooltip: shape.output_size
+        ? t("shapeSizeTooltip", { size: shape.output_size.replace("x", "×") })
+        : "",
     })),
     selectedShapeId,
     () => persistUiState(true)
@@ -801,9 +1155,21 @@ function renderShapeOptions(selectedShapeId = null) {
 
 // 视图选项：原图，加上这张图已有的各个像素图。尽量保留之前的选择。
 function renderViewOptions(entry, preferredView = null) {
-  const options = [{ value: ORIGINAL_VIEW, text: "Original" }];
+  const actualSize = entry && entry.actual_size ? entry.actual_size.replace("x", "×") : "";
+  const options = [
+    {
+      value: ORIGINAL_VIEW,
+      text: t("original"),
+      tooltip: actualSize ? t("viewOriginalTooltip", { size: actualSize }) : t("viewOriginalSimple"),
+    },
+  ];
   Object.keys(entry.pixels || {}).forEach((name) => {
-    options.push({ value: name, text: name.replace("x", "×") });
+    const prettySize = name.replace("x", "×");
+    options.push({
+      value: name,
+      text: prettySize,
+      tooltip: t("viewPixelTooltip", { size: prettySize }),
+    });
   });
   renderRadios(
     el("view-options"),
@@ -856,23 +1222,27 @@ function renderVersionUsage(entry) {
     const inputDetails = usage.input_tokens_details || {};
     const parts = [];
     if (typeof inputDetails.text_tokens === "number") {
-      parts.push(`text ${count(inputDetails.text_tokens)}`);
+      parts.push(t("textTokens", { count: count(inputDetails.text_tokens) }));
     }
     if (typeof inputDetails.image_tokens === "number" && inputDetails.image_tokens > 0) {
-      parts.push(`image ${count(inputDetails.image_tokens)}`);
+      parts.push(t("imageTokens", { count: count(inputDetails.image_tokens) }));
     }
     const inputText =
-      parts.length > 0 ? `${count(usage.input_tokens)} (${parts.join(", ")})` : count(usage.input_tokens);
+      parts.length > 0
+        ? isZh()
+          ? `${count(usage.input_tokens)}（${parts.join("，")}）`
+          : `${count(usage.input_tokens)} (${parts.join(", ")})`
+        : count(usage.input_tokens);
     items.push(
-      { label: "Total tokens", value: count(usage.total_tokens) },
-      { label: "Input", value: inputText },
-      { label: "Output", value: count(usage.output_tokens) },
-      { label: "Images sent", value: `${imagesSent} / ${state.maxReferenceImages}` }
+      { label: t("totalTokens"), value: count(usage.total_tokens) },
+      { label: t("input"), value: inputText },
+      { label: t("outputLabel"), value: count(usage.output_tokens) },
+      { label: t("imagesSent"), value: `${imagesSent} / ${state.maxReferenceImages}` }
     );
   } else {
     items.push(
-      { label: "Token usage", value: "Not recorded" },
-      { label: "Images sent", value: `${imagesSent} / ${state.maxReferenceImages}` }
+      { label: t("tokenUsage"), value: t("notRecorded") },
+      { label: t("imagesSent"), value: `${imagesSent} / ${state.maxReferenceImages}` }
     );
   }
 
@@ -906,6 +1276,7 @@ function formatIdTimestamp(id) {
 }
 
 function openSessionInfoModal(targetItem = null) {
+  activeSessionInfoTarget = targetItem;
   const list = el("session-info-list");
   list.replaceChildren();
 
@@ -914,6 +1285,7 @@ function openSessionInfoModal(targetItem = null) {
   let name = "—";
   let model = "—";
   let ratio = "—";
+  let tagsText = "";
   let versions = "0";
   let createdAt = "—";
   let updatedAt = "—";
@@ -925,6 +1297,7 @@ function openSessionInfoModal(targetItem = null) {
     name = latestItem.title || latestItem.session || "—";
     model = latestItem.model || "—";
     ratio = inferShapeLabel(latestItem.shape_id, latestItem.shape_label, latestItem.size) || "—";
+    tagsText = formatTagLabels(latestItem.tags);
     versions = typeof latestItem.count === "number" ? String(latestItem.count) : "—";
     createdAt = latestItem.created_at || formatIdTimestamp(latestItem.session) || "—";
     updatedAt = latestItem.updated_at || createdAt;
@@ -947,33 +1320,35 @@ function openSessionInfoModal(targetItem = null) {
         ? inferShapeLabel(root.shape_id, root.shape_label, root.output_size || root.actual_size)
         : "") ||
       "—";
+    tagsText = formatTagLabels((pending && pending.tags) || (root && root.tags));
     versions = String(state.entries.length);
     createdAt = formatIdTimestamp((first && first.id) || state.session) || "—";
     updatedAt = formatIdTimestamp((latest && latest.id) || state.session) || "—";
   }
 
   const rows = [
-    ["Name", name],
-    ["Folder", sessionName || "Creating..."],
-    ["Model", model],
-    ["Aspect ratio", ratio],
-    ["Versions", versions],
-    ["Created", createdAt],
-    ["Last updated", updatedAt],
+    ["name", t("infoName"), name],
+    ["folder", t("infoFolder"), sessionName || t("creating")],
+    ["model", t("infoModel"), model],
+    ["ratio", t("infoRatio"), ratio],
+    ...(tagsText ? [["keywords", t("infoKeywords"), tagsText]] : []),
+    ["versions", t("infoVersions"), versions],
+    ["created", t("infoCreated"), createdAt],
+    ["updated", t("infoUpdated"), updatedAt],
   ];
-  rows.forEach(([label, value]) => {
+  rows.forEach(([key, label, value]) => {
     const dt = document.createElement("dt");
     dt.textContent = label;
     const dd = document.createElement("dd");
-    if (label === "Name" && sessionName) {
+    if (key === "name" && sessionName) {
       dd.className = "session-info-name-cell";
       const span = document.createElement("span");
       span.textContent = value;
       const renameBtn = document.createElement("button");
       renameBtn.type = "button";
       renameBtn.className = "icon-button info-inline-rename";
-      renameBtn.title = "Rename session";
-      renameBtn.setAttribute("aria-label", "Rename session");
+      renameBtn.dataset.tooltip = t("renameSession");
+      renameBtn.setAttribute("aria-label", t("renameSession"));
       renameBtn.disabled = state.busy;
       renameBtn.innerHTML =
         '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" ' +
@@ -1000,6 +1375,7 @@ function openSessionInfoModal(targetItem = null) {
 }
 
 function closeSessionInfoModal() {
+  activeSessionInfoTarget = null;
   el("session-info-modal").hidden = true;
 }
 
@@ -1019,10 +1395,20 @@ function renderPromptSourceOptions(entry, preferredSource = "sent") {
   const hasRevised = Boolean(entry && entry.revised_prompt);
   const optionsEl = el("prompt-source-options");
   optionsEl.hidden = !hasRevised;
-  const options = [{ value: "sent", text: "Submitted" }];
+  const options = [
+    {
+      value: "sent",
+      text: t("submitted"),
+      tooltip: t("submittedPromptTooltip"),
+    },
+  ];
   if (hasRevised) {
-    const modelLabel = entry.model || "Model revised";
-    options.push({ value: "revised", text: modelLabel });
+    const modelLabel = entry.model || t("modelRevised");
+    options.push({
+      value: "revised",
+      text: modelLabel,
+      tooltip: t("revisedPromptTooltip"),
+    });
   }
   const selected = hasRevised && preferredSource === "revised" ? "revised" : "sent";
   renderRadios(
@@ -1051,6 +1437,10 @@ function renderViewer() {
   loadingEl.hidden = !loading;
   if (loading) {
     viewer.style.setProperty("--ratio", String(loading.ratio || 1));
+    const loadingTextEl = el("viewer-loading-text");
+    if (loadingTextEl) {
+      loadingTextEl.textContent = t(loading.textKey || "generatingText");
+    }
   }
 
   const showImage = Boolean(entry) && !(loading && loading.isInitial);
@@ -1099,23 +1489,31 @@ function entryRefCount(entry) {
 
 function describeEntry(entry, index) {
   const refCount = entryRefCount(entry);
-  const refText = refCount > 0 ? ` · ${refCount} ref${refCount > 1 ? "s" : ""}` : "";
+  const refText =
+    refCount > 0
+      ? isZh()
+        ? ` · ${refCount} 张参考图`
+        : ` · ${refCount} ref${refCount > 1 ? "s" : ""}`
+      : "";
   if (entry.kind === "edit") {
     const parentNum = entryNumber(entry.parent);
-    const base = parentNum > 0 ? `#${index + 1} Edit of #${parentNum}` : `#${index + 1} Edit`;
+    const base =
+      parentNum > 0
+        ? `#${index + 1} ${t("editOf", { num: parentNum })}`
+        : `#${index + 1} ${t("editLabel")}`;
     return `${base}${refText}`;
   }
-  return `#${index + 1} Draft${refText}`;
+  return `#${index + 1} ${t("draft")}${refText}`;
 }
 
 function createInfoThumb(url, label) {
   const item = document.createElement("li");
   item.className = "info-thumb";
-  item.title = label;
 
   const img = document.createElement("img");
   img.src = url;
   img.alt = label;
+  img.dataset.tooltip = t("clickToZoom");
   img.addEventListener("click", () => openImageModal(url, label));
 
   const caption = document.createElement("span");
@@ -1151,20 +1549,20 @@ function openVersionInfoModal(entry, versionNumber, preferredSource = "sent") {
   const subtitle =
     entry.kind === "edit"
       ? parentNum > 0
-        ? `Edit of #${parentNum}`
-        : "Edit"
-      : "Draft";
-  el("version-info-title").textContent = `Version #${versionNumber} · ${subtitle}`;
+        ? t("editOf", { num: parentNum })
+        : t("editLabel")
+      : t("draft");
+  el("version-info-title").textContent = t("versionTitle", { num: versionNumber, subtitle });
   renderPromptSourceOptions(entry, preferredSource);
 
   const parentEntry =
     entry.kind === "edit" ? state.entries.find((item) => item.id === entry.parent) : null;
   const outputItem = entry.image
-    ? { url: entry.image, label: `#${versionNumber} (Output)` }
+    ? { url: entry.image, label: t("outputTag", { num: versionNumber }) }
     : null;
   const inputItems = [];
   if (parentEntry) {
-    inputItems.push({ url: parentEntry.image, label: `#${parentNum} (Source)` });
+    inputItems.push({ url: parentEntry.image, label: t("sourceTag", { num: parentNum }) });
   }
   if (entry.kind === "generate") {
     (entry.input_images || []).forEach((item) => {
@@ -1211,7 +1609,7 @@ function openVersionInfoModal(entry, versionNumber, preferredSource = "sent") {
 
   imagesSection.hidden = !outputItem && inputItems.length === 0 && !hasUnsavedLegacyUploads;
   if (hasUnsavedLegacyUploads) {
-    emptyEl.textContent = `${entry.upload_count} uploaded reference image(s) (not saved in older version).`;
+    emptyEl.textContent = t("legacyUploads", { count: entry.upload_count });
     emptyEl.hidden = false;
   } else {
     emptyEl.hidden = true;
@@ -1259,8 +1657,8 @@ function renderEntries() {
     const infoBtn = document.createElement("button");
     infoBtn.type = "button";
     infoBtn.className = "icon-button entry-info";
-    infoBtn.title = "Version details";
-    infoBtn.setAttribute("aria-label", `Details for version #${index + 1}`);
+    infoBtn.dataset.tooltip = t("versionInfo");
+    infoBtn.setAttribute("aria-label", t("versionDetailsAria", { num: index + 1 }));
     infoBtn.innerHTML =
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" ' +
       'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1492,7 +1890,7 @@ async function generate() {
   }
   const subject = el("subject").value.trim();
   if (!subject) {
-    setStatus("Please describe what to draw.", true);
+    setStatus(t("errSubjectEmpty"), true);
     return;
   }
   const checked = checkedUploads("generate");
@@ -1501,13 +1899,14 @@ async function generate() {
     data_url: upload.dataUrl,
   }));
   if (uploads.length > state.maxReferenceImages) {
-    setStatus(`At most ${state.maxReferenceImages} reference images are allowed.`, true);
+    setStatus(t("errTooManyRefs", { max: state.maxReferenceImages }), true);
     return;
   }
 
   const shapeId = checkedValue("shape");
   const shape = state.shapes.find((item) => item.id === shapeId);
   const model = el("model-select").value;
+  const tags = selectedTagIds();
   const previous = {
     session: state.session,
     sessionMeta: state.sessionMeta,
@@ -1520,6 +1919,7 @@ async function generate() {
     model,
     shapeLabel: shape ? shape.label : "",
     outputSize: shape ? shape.output_size : "",
+    tags,
     inputs: checked.map((upload, index) => ({
       id: `pending-${index}`,
       name: upload.name,
@@ -1539,7 +1939,7 @@ async function generate() {
     upload_count: uploads.length,
   };
   state.loading = {
-    text: "Generating image...",
+    textKey: "generatingText",
     ratio: sizeRatio(shape ? shape.output_size : "1x1"),
     isInitial: true,
   };
@@ -1583,6 +1983,7 @@ async function generate() {
       model,
       shape_id: shapeId,
       subject,
+      tags,
       uploads,
     });
     createdSession = result.session;
@@ -1634,7 +2035,7 @@ async function edit() {
   }
   const instruction = el("instruction").value.trim();
   if (!instruction) {
-    setStatus("Please describe the change.", true);
+    setStatus(t("errInstructionEmpty"), true);
     return;
   }
   const referenceIds = editReferenceIds();
@@ -1645,14 +2046,14 @@ async function edit() {
   }));
   const total = 1 + referenceIds.length + inputIds.length + uploads.length;
   if (total > state.maxReferenceImages) {
-    setStatus(`At most ${state.maxReferenceImages} images are allowed per request.`, true);
+    setStatus(t("errTooManyImages", { max: state.maxReferenceImages }), true);
     return;
   }
   const root = rootGenerateEntry();
   const model = (root && root.model) || el("model-select").value;
   const current = currentEntry();
   state.loading = {
-    text: "Applying edit...",
+    textKey: "editingText",
     ratio: sizeRatio(current ? current.actual_size : "1x1"),
     isInitial: false,
   };
@@ -1788,6 +2189,11 @@ function applySavedHomeControls(uiState) {
   if (uiState.model && state.models.some((item) => item.id === uiState.model)) {
     el("model-select").value = uiState.model;
   }
+  if (Array.isArray(uiState.tags)) {
+    const validIds = new Set(state.promptTags.map((tag) => tag.id));
+    state.selectedTags = new Set(uiState.tags.filter((id) => validIds.has(id)));
+    renderPromptTags();
+  }
   syncModelLabel();
 }
 
@@ -1832,35 +2238,234 @@ function renderModelOptions(models) {
   syncModelLabel();
 }
 
-function applyTheme(theme) {
-  const isDark = theme === "dark";
-  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+function updateThemeButtonLabel() {
+  const isDark = document.documentElement.dataset.theme === "dark";
   const button = el("theme-toggle");
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
-  button.title = label;
+  const label = isDark ? t("switchToLight") : t("switchToDark");
+  button.dataset.tooltip = label;
   button.setAttribute("aria-label", label);
 }
 
-function initTheme() {
-  const saved = window.localStorage.getItem("theme");
-  if (saved === "dark" || saved === "light") {
-    applyTheme(saved);
-    return;
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  updateThemeButtonLabel();
+}
+
+function readStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
   }
-  const prefersDark =
-    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  applyTheme(prefersDark ? "dark" : "light");
+}
+
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // 忽略无痕模式或存储配额异常。
+  }
+}
+
+function initTheme() {
+  const saved = readStorage(THEME_STORAGE_KEY);
+  applyTheme(saved === "light" || saved === "dark" ? saved : "dark");
 }
 
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(next);
-  window.localStorage.setItem("theme", next);
+  writeStorage(THEME_STORAGE_KEY, next);
+}
+
+function applyStaticTranslations() {
+  document.documentElement.lang = isZh() ? "zh-CN" : "en";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-tooltip]").forEach((node) => {
+    node.dataset.tooltip = t(node.dataset.i18nTooltip);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+    node.setAttribute("aria-label", t(node.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  const langBtn = el("lang-toggle");
+  if (langBtn) {
+    langBtn.textContent = t("switchLangLabel");
+    langBtn.removeAttribute("data-tooltip");
+    langBtn.setAttribute("aria-label", t("switchLangTitle"));
+  }
+  updateThemeButtonLabel();
+}
+
+function applyLang(lang, shouldRerender = true) {
+  state.lang = lang === "zh" ? "zh" : "en";
+  applyStaticTranslations();
+  if (!shouldRerender) {
+    return;
+  }
+  if (state.shapes.length) {
+    renderShapeOptions(checkedValue("shape"));
+  }
+  renderPromptTags();
+  renderSessionList();
+  renderEntries();
+  renderUploads("generate");
+  renderEditAttachments();
+  const entry = currentEntry();
+  if (entry) {
+    renderViewOptions(entry, checkedValue("view"));
+  }
+  if (state.loading) {
+    renderViewer();
+  }
+  updateHeaderSessionTitle();
+  if (activeMenuSession && !el("session-menu").hidden) {
+    const pinItem = el("session-menu-pin");
+    pinItem.textContent = activeMenuSession.pinned ? t("unpin") : t("pin");
+    pinItem.dataset.tooltip = activeMenuSession.pinned
+      ? t("unpinSessionTooltip")
+      : t("pinSessionTooltip");
+  }
+  if (!el("session-info-modal").hidden) {
+    openSessionInfoModal(activeSessionInfoTarget);
+  }
+  if (!el("version-info-modal").hidden && versionInfoIndex >= 0 && state.entries[versionInfoIndex]) {
+    openVersionInfoModal(
+      state.entries[versionInfoIndex],
+      versionInfoIndex + 1,
+      checkedValue("prompt-source") || "sent"
+    );
+  }
+}
+
+function initLang() {
+  const saved = readStorage(LANG_STORAGE_KEY);
+  applyLang(saved === "zh" || saved === "en" ? saved : "en", false);
+}
+
+function toggleLang() {
+  const next = isZh() ? "en" : "zh";
+  writeStorage(LANG_STORAGE_KEY, next);
+  applyLang(next, true);
+}
+
+let tooltipTimer = null;
+let tooltipTarget = null;
+
+function hideTooltip() {
+  if (tooltipTimer) {
+    window.clearTimeout(tooltipTimer);
+    tooltipTimer = null;
+  }
+  tooltipTarget = null;
+  const tip = el("app-tooltip");
+  if (tip) {
+    tip.classList.remove("visible");
+    tip.hidden = true;
+  }
+}
+
+function positionTooltip(target, tip) {
+  const rect = target.getBoundingClientRect();
+  const tipRect = tip.getBoundingClientRect();
+  const gap = 8;
+  const margin = 10;
+
+  let top = rect.top - tipRect.height - gap;
+  if (top < margin) {
+    top = rect.bottom + gap;
+  }
+  if (top + tipRect.height > window.innerHeight - margin) {
+    top = Math.max(margin, window.innerHeight - tipRect.height - margin);
+  }
+  let left = rect.left + (rect.width - tipRect.width) / 2;
+  left = Math.min(window.innerWidth - tipRect.width - margin, Math.max(margin, left));
+
+  tip.style.top = `${Math.round(top)}px`;
+  tip.style.left = `${Math.round(left)}px`;
+}
+
+function showTooltipFor(target, immediate = false) {
+  const text = target && target.dataset ? (target.dataset.tooltip || "").trim() : "";
+  if (!text) {
+    hideTooltip();
+    return;
+  }
+  if (tooltipTarget === target && !el("app-tooltip").hidden) {
+    el("app-tooltip").textContent = text;
+    positionTooltip(target, el("app-tooltip"));
+    return;
+  }
+  if (tooltipTimer) {
+    window.clearTimeout(tooltipTimer);
+    tooltipTimer = null;
+  }
+  tooltipTarget = target;
+  const reveal = () => {
+    if (tooltipTarget !== target || !document.contains(target)) {
+      return;
+    }
+    const latestText = (target.dataset.tooltip || "").trim();
+    if (!latestText) {
+      hideTooltip();
+      return;
+    }
+    const tip = el("app-tooltip");
+    tip.textContent = latestText;
+    tip.hidden = false;
+    positionTooltip(target, tip);
+    tip.classList.add("visible");
+  };
+  if (immediate) {
+    reveal();
+  } else {
+    tooltipTimer = window.setTimeout(reveal, 180);
+  }
+}
+
+function initTooltip() {
+  document.addEventListener("mouseover", (event) => {
+    const target = event.target.closest("[data-tooltip]");
+    if (!target) {
+      hideTooltip();
+      return;
+    }
+    showTooltipFor(target, false);
+  });
+  document.addEventListener("mouseout", (event) => {
+    if (!tooltipTarget) {
+      return;
+    }
+    const next = event.relatedTarget ? event.relatedTarget.closest("[data-tooltip]") : null;
+    if (next !== tooltipTarget) {
+      hideTooltip();
+    }
+  });
+  document.addEventListener("focusin", (event) => {
+    const target = event.target.closest("[data-tooltip]");
+    if (target && target.matches(":focus-visible")) {
+      showTooltipFor(target, false);
+    }
+  });
+  document.addEventListener("focusout", hideTooltip);
+  document.addEventListener("mousedown", hideTooltip);
+  document.addEventListener("keydown", hideTooltip);
+  window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener("resize", hideTooltip);
 }
 
 async function init() {
+  initLang();
   initTheme();
+  initTooltip();
   el("theme-toggle").addEventListener("click", toggleTheme);
+  el("lang-toggle").addEventListener("click", toggleLang);
   el("history-toggle").addEventListener("click", () => {
     setHistoryDrawer(!el("history-drawer").classList.contains("open"));
   });
@@ -1933,7 +2538,7 @@ async function init() {
       el("history-drawer").classList.contains("open") &&
       window.innerWidth < 1400 &&
       !event.target.closest(
-        "#history-drawer, #history-toggle, #theme-toggle, #session-menu, #dialog-modal, #session-info-modal"
+        "#history-drawer, #history-toggle, #drawer-utilities, #session-menu, #dialog-modal, #session-info-modal"
       )
     ) {
       setHistoryDrawer(false);
@@ -2026,6 +2631,8 @@ async function init() {
     if (Array.isArray(config.target_sizes) && config.target_sizes.length) {
       state.targetSizes = config.target_sizes;
     }
+    state.promptTags = Array.isArray(config.prompt_tags) ? config.prompt_tags : [];
+    renderPromptTags();
     state.maxReferenceImages = config.max_reference_images;
     const rawModels = config.models || (config.model ? [config.model] : []);
     const models = rawModels.map((item) =>
@@ -2059,6 +2666,7 @@ async function init() {
       : {
           shape_id: serverUiState.shape_id || null,
           model: serverUiState.model || null,
+          tags: Array.isArray(serverUiState.tags) ? serverUiState.tags : [],
           page: "home",
           instruction: "",
           subject: "",
@@ -2085,7 +2693,7 @@ async function init() {
     writeTabState(JSON.stringify(buildUiStatePayload()));
     refreshSessions();
   } catch (error) {
-    setStatus(`Failed to initialize: ${error.message}`, true);
+    setStatus(t("errInit", { message: error.message }), true);
   }
 }
 

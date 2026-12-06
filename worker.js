@@ -27,9 +27,9 @@ const IMAGE_MODEL = MODEL_OPTIONS[0].id;
 const MAX_REFERENCE_IMAGES = 16;
 
 const SHAPE_OPTIONS = {
-  "1:1": { label: "Square 1:1", output_size: "1024x1024" },
-  "1:2": { label: "Tall 1:2", output_size: "768x1536" },
-  "2:1": { label: "Wide 2:1", output_size: "1536x768" },
+  "1:1": { label: "Square 1:1", label_zh: "正方形 1:1", output_size: "1024x1024" },
+  "1:2": { label: "Tall 1:2", label_zh: "竖版 1:2", output_size: "768x1536" },
+  "2:1": { label: "Wide 2:1", label_zh: "横版 2:1", output_size: "1536x768" },
 };
 
 const TARGET_SIZES = [
@@ -41,6 +41,187 @@ const TARGET_SIZES = [
   { width: 32, height: 16 },
   { width: 64, height: 32 },
 ];
+
+// 首页可选的风格/主体/视角关键字标签。未选择时只保留适合像素化的基础画风约束，不强制 Q 版角色或纯色背景。
+const PROMPT_TAGS = [
+  {
+    id: "chibi",
+    label: "Chibi",
+    label_zh: "Q 版",
+    description: "Big-head chibi proportions with exaggerated features",
+    description_zh: "头大身小的 Q 版夸张比例",
+    prompt: "Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。",
+  },
+  {
+    id: "character",
+    label: "Character",
+    label_zh: "游戏角色",
+    description: "Full playable or hero character sprite",
+    description_zh: "完整人物或主角精灵",
+    prompt: "主体为游戏角色，人物造型完整、姿态清楚，服装和特征明确。",
+  },
+  {
+    id: "npc",
+    label: "NPC",
+    label_zh: "NPC",
+    description: "Town villager, merchant, or supporting NPC",
+    description_zh: "城镇村民、商人等 NPC 角色",
+    prompt: "主体为游戏 NPC 角色，造型有职业辨识度、站姿自然，便于融入场景或对话。",
+  },
+  {
+    id: "creature",
+    label: "Creature",
+    label_zh: "怪物 / 生物",
+    description: "Monster, enemy, pet, or animal sprite",
+    description_zh: "敌人、魔物、宠物或动物",
+    prompt: "主体为游戏怪物或生物，外形与特征夸张鲜明、轮廓易辨认。",
+  },
+  {
+    id: "portrait",
+    label: "Portrait",
+    label_zh: "头像 / 立绘",
+    description: "Character avatar or bust for dialogue UI",
+    description_zh: "角色头像、胸像或对话半身像",
+    prompt: "画面为角色头像或胸像，聚焦头部与肩部表情特征，适合头像框或对话框展示。",
+  },
+  {
+    id: "icon",
+    label: "Game Icon",
+    label_zh: "游戏图标",
+    description: "Compact, readable general game icon",
+    description_zh: "紧凑醒目的通用游戏图标",
+    prompt: "作为游戏图标设计，造型紧凑醒目、轮廓辨识度高，适合缩小后辨认。",
+  },
+  {
+    id: "skill_icon",
+    label: "Skill Icon",
+    label_zh: "技能图标",
+    description: "Ability, spell, or status icon",
+    description_zh: "技能、魔法或状态图标",
+    prompt: "作为游戏技能或魔法图标设计，中心主体突出、视觉张力强，适合方形图标框展示。",
+  },
+  {
+    id: "ui_element",
+    label: "UI Element",
+    label_zh: "UI 元素",
+    description: "Button, panel, badge, or HUD component",
+    description_zh: "按钮、面板、徽章、血条等界面组件",
+    prompt: "作为游戏界面 UI 元素设计，结构规整对称、边缘清晰利落、层次分明。",
+  },
+  {
+    id: "weapon",
+    label: "Weapon",
+    label_zh: "武器",
+    description: "Sword, staff, bow, or firearm asset",
+    description_zh: "刀剑、法杖、弓箭、枪械等武器",
+    prompt: "主体为游戏武器，结构清晰、握柄与刃部等关键特征放大加粗，一眼可辨。",
+  },
+  {
+    id: "armor",
+    label: "Armor / Gear",
+    label_zh: "防具 / 装备",
+    description: "Armor, helmet, shield, or accessory",
+    description_zh: "护甲、头盔、盾牌、饰品等装备",
+    prompt: "主体为游戏防具或装备，外形完整对称、关键结构与材质色块区分清晰。",
+  },
+  {
+    id: "item",
+    label: "Item / Prop",
+    label_zh: "道具 / 物品",
+    description: "Potion, chest, coin, or collectible item",
+    description_zh: "药水、宝箱、金币、材料等物品",
+    prompt: "主体为游戏道具或物品，造型简洁醒目、关键外形特征鲜明。",
+  },
+  {
+    id: "scene",
+    label: "Scene",
+    label_zh: "游戏场景",
+    description: "Full environment or background scene",
+    description_zh: "完整地图或背景环境画面",
+    prompt: "画面为游戏场景或环境，构图层次分明、前景与背景色块区分清晰。",
+  },
+  {
+    id: "building",
+    label: "Building / Object",
+    label_zh: "建筑 / 物件",
+    description: "House, furniture, or environmental prop",
+    description_zh: "房屋、家具、路灯等场景摆件",
+    prompt: "主体为游戏建筑、家具或场景物件，结构规整、比例清晰、轮廓明确。",
+  },
+  {
+    id: "nature",
+    label: "Plant / Nature",
+    label_zh: "植物 / 自然",
+    description: "Tree, foliage, flower, or rock asset",
+    description_zh: "树木、花草、岩石等自然元素",
+    prompt: "主体为树木、植物或岩石等自然元素，轮廓分明、叶簇或石块用简洁大色块表现。",
+  },
+  {
+    id: "tile",
+    label: "Terrain Tile",
+    label_zh: "地形瓦片",
+    description: "Tileable ground, grass, or wall texture",
+    description_zh: "草地、砖墙、地板等地图瓦片素材",
+    prompt: "作为游戏地图地形或墙面瓦片素材，图案规整清晰、边界干净、便于拼接。",
+  },
+  {
+    id: "vfx",
+    label: "VFX",
+    label_zh: "特效",
+    description: "Fire, lightning, explosion, or magic effect",
+    description_zh: "火焰、闪电、爆炸、魔法光效",
+    prompt: "主体为游戏视觉特效，形状利落、明暗与色彩对比强烈，不使用柔和模糊渐变。",
+  },
+  {
+    id: "single_subject",
+    label: "Single Subject",
+    label_zh: "单个主体",
+    description: "One complete centered subject filling the frame",
+    description_zh: "画面居中只画一个完整主体",
+    prompt: "只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。",
+  },
+  {
+    id: "solid_bg",
+    label: "Solid BG",
+    label_zh: "纯色背景",
+    description: "Plain solid-color background for easy cutout",
+    description_zh: "与主体区分明显的单一纯色背景",
+    prompt: "背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+  },
+  {
+    id: "top_down",
+    label: "Top-Down",
+    label_zh: "俯视视角",
+    description: "Top-down RPG perspective",
+    description_zh: "俯视 RPG 视角（Top-down）",
+    prompt: "采用俯视视角（Top-down），符合经典俯视 RPG 游戏画面透视。",
+  },
+  {
+    id: "side_view",
+    label: "Side View",
+    label_zh: "横版侧视",
+    description: "Flat side-scrolling perspective",
+    description_zh: "正侧面横版卷轴视角",
+    prompt: "采用正侧面视角，适合横版卷轴游戏画面。",
+  },
+  {
+    id: "isometric",
+    label: "Isometric 2.5D",
+    label_zh: "等距 2.5D",
+    description: "2.5D isometric perspective",
+    description_zh: "2.5D 等距斜视角（Isometric）",
+    prompt: "采用 2.5D 等距视角（Isometric），结构立体规整。",
+  },
+  {
+    id: "dark_outline",
+    label: "Bold Outline",
+    label_zh: "深色粗描边",
+    description: "Clean dark outlines around shapes",
+    description_zh: "清晰利落的深色外轮廓描边",
+    prompt: "主体和主要色块边缘带有清晰利落的深色粗描边。",
+  },
+];
+const PROMPT_TAG_MAP = new Map(PROMPT_TAGS.map((tag) => [tag.id, tag]));
 
 const IMAGE_MIME_TO_EXT = {
   "image/png": ".png",
@@ -152,28 +333,36 @@ function cleanSecret(val) {
     .replace(/^['"]+|['"]+$/g, "");
 }
 
-function buildGeneratePrompt(subject, hasReferences) {
-  let prompt =
-    `Q 版扁平卡通风格的游戏角色素材：${subject}。\n` +
-    "要求：\n" +
-    "1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n" +
-    "2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n" +
-    "3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n" +
-    "4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n" +
-    "5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n" +
-    "6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n" +
-    "7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。";
-  if (hasReferences) {
-    prompt += "\n8. 所提供的图片（图1、图2……）是参考图，具体怎么参考以上面的描述为准。";
+function normalizeTags(rawTags) {
+  if (!Array.isArray(rawTags)) {
+    return [];
   }
-  return prompt;
+  const selected = new Set(rawTags.filter((id) => typeof id === "string" && PROMPT_TAG_MAP.has(id)));
+  return PROMPT_TAGS.filter((tag) => selected.has(tag.id)).map((tag) => tag.id);
+}
+
+function buildGeneratePrompt(subject, hasReferences, tagIds = []) {
+  const rules = [
+    "纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。",
+    "不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。",
+    "关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。",
+    "使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。",
+  ];
+  for (const tagId of normalizeTags(tagIds)) {
+    rules.push(PROMPT_TAG_MAP.get(tagId).prompt);
+  }
+  if (hasReferences) {
+    rules.push("所提供的图片（图1、图2……）是参考图，具体怎么参考以上面的描述为准。");
+  }
+  const numbered = rules.map((rule, idx) => `${idx + 1}. ${rule}`).join("\n");
+  return `扁平卡通风格的游戏美术素材：${subject}。\n要求：\n${numbered}`;
 }
 
 function buildEditPrompt(instruction, referenceCount) {
   let prompt =
     `修改图1：${instruction}。\n` +
     "除上述修改外，保持图1的主体、构图、配色和背景不变。\n" +
-    "保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，" +
+    "保持图1的画风与比例：纯色平涂的大色块，边界清晰，" +
     "不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。";
   if (referenceCount > 1) {
     prompt += `\n图2 到图${referenceCount} 是参考图，只按上面的修改要求使用，输出的仍然是修改后的图1。`;
@@ -523,6 +712,7 @@ async function listSessions(bucket) {
           model: root.model,
           shape_id: root.shape_id,
           size: root.output_size || root.actual_size,
+          tags: Array.isArray(root.tags) ? root.tags : [],
         };
       })
     )
@@ -547,6 +737,7 @@ async function handleGenerate(env, body) {
   const shape = SHAPE_OPTIONS[shapeId];
   const model = resolveModel(body);
   const uploads = readUploads(body);
+  const tags = normalizeTags(body.tags);
   if (!shape) {
     throw new ApiError(400, `Unsupported aspect ratio: ${shapeId}`);
   }
@@ -558,7 +749,7 @@ async function handleGenerate(env, body) {
   }
 
   const uploadUris = uploads.map((u) => u.data_url);
-  const prompt = buildGeneratePrompt(subject, uploadUris.length > 0);
+  const prompt = buildGeneratePrompt(subject, uploadUris.length > 0, tags);
   const { bytes, item, result } = await requestImage(
     env,
     prompt,
@@ -577,6 +768,7 @@ async function handleGenerate(env, body) {
     shape_id: shapeId,
     shape_label: shape.label,
     output_size: shape.output_size,
+    tags,
     input_images: inputImages,
     reference_ids: [],
     input_ids: [],
@@ -788,6 +980,7 @@ async function handleSaveState(env, body) {
     "subject",
     "shape_id",
     "model",
+    "tags",
   ]);
   const filtered = {};
   for (const [k, v] of Object.entries(body)) {
@@ -833,6 +1026,13 @@ export default {
           return jsonResponse({
             shapes: Object.entries(SHAPE_OPTIONS).map(([id, shape]) => ({ id, ...shape })),
             target_sizes: TARGET_SIZES,
+            prompt_tags: PROMPT_TAGS.map(({ id, label, label_zh, description, description_zh }) => ({
+              id,
+              label,
+              label_zh,
+              description,
+              description_zh,
+            })),
             max_reference_images: MAX_REFERENCE_IMAGES,
             model: IMAGE_MODEL,
             models: MODEL_OPTIONS,
