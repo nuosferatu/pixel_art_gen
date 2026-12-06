@@ -10,5 +10,9 @@
   "shape_id": "1:1",
   "model": "MiniMax-H3-Image",
   "fast_mode": false,
-  "prompt_enhance": false
+  "prompt_enhance": false,
+  "tags": [
+    "chibi",
+    "ui_element"
+  ]
 }

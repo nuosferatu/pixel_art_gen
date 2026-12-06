@@ -1,0 +1,125 @@
+[
+  {
+    "id": "20261207-003241-8a8293",
+    "image": "/outputs/20261207-003241-33c9/20261207-003241-8a8293/original.png",
+    "pixels": {},
+    "actual_size": "1024x1024",
+    "kind": "generate",
+    "parent": null,
+    "model": "MiniMax-H3-Image",
+    "shape_id": "1:1",
+    "shape_label": "Square 1:1",
+    "output_size": "1024x1024",
+    "tags": [
+      "chibi",
+      "ui_element"
+    ],
+    "input_images": [],
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "纯色齿轮图标，背景黑色",
+    "prompt": "扁平卡通风格的游戏美术素材：纯色齿轮图标，背景黑色。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. 关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n4. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n5. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n6. 作为游戏界面 UI 元素设计，结构规整对称、边缘清晰利落、层次分明。",
+    "revised_prompt": "扁平卡通风格的游戏美术素材：纯色齿轮图标，背景黑色。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. 关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n4. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n5. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n6. 作为游戏界面 UI 元素设计，结构规整对称、边缘清晰利落、层次分明。",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 4281,
+      "input_tokens": 185,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 185,
+        "image_tokens": 0
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    }
+  },
+  {
+    "id": "20261207-003305-c2ee7b",
+    "image": "/outputs/20261207-003241-33c9/20261207-003305-c2ee7b/original.png",
+    "pixels": {},
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261207-003241-8a8293",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "只保留左上角第一个",
+    "prompt": "修改图1：只保留左上角第一个。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风与比例：纯色平涂的大色块，边界清晰，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The gray eight-toothed gear with a circular center hole in the top-left corner of <Picture 1> is <Subject 1>. The solid black background in <Picture 1> is <Subject 2>. The flat, unshaded vector-like color-block style with crisp edges in <Picture 1> is <Subject 3>. The target image shows only <Subject 1> on <Subject 2>, with all other gears and character icons from <Picture 1> removed. <Subject 1> is fully preserved. <Subject 2> is partially preserved; its solid black surface remains while it expands to fill the spaces previously occupied by the removed elements. <Subject 3> is fully preserved. All areas outside <Subject 1> are seamlessly filled by the uniform, textureless black surface of <Subject 2>, leaving no remaining characters, eyes, or additional gears.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9201,
+      "input_tokens": 5105,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3055,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261207-003342-c6eeba",
+    "image": "/outputs/20261207-003241-33c9/20261207-003342-c6eeba/original.png",
+    "pixels": {},
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261207-003305-c2ee7b",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "这个图标要占满整个图片",
+    "prompt": "修改图1：这个图标要占满整个图片。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风与比例：纯色平涂的大色块，边界清晰，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The light gray eight-toothed gear icon with a circular center hole in the upper-left corner of <Picture 1> is <Subject 1>. The solid black background in <Picture 1> is <Subject 2>. The flat, solid-color block style with crisp edges in <Picture 1> is <Subject 3>. The target image shows <Subject 1> scaled up to fill the entire canvas over <Subject 2> while maintaining <Subject 3>. <Subject 1> is partially preserved; its eight-toothed gear shape, central circular cutout, and light gray color remain, while its scale increases dramatically from a small corner element to occupy the full frame. <Subject 2> is partially preserved; its solid black color remains, while its visible area is reduced to the outer corners around the enlarged gear and the central circular hole. <Subject 3> is fully preserved. <Subject 1> is centered and expanded so that its outer teeth reach the top, bottom, left, and right edges of the square canvas, leaving only the triangular black spaces of <Subject 2> between the extended gear teeth at the four corners and inside the large central circular cutout, all rendered as flat, uniform color blocks with sharp boundaries and no gradients, textures, or extra colors.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9481,
+      "input_tokens": 5385,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3335,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261207-003624-038a03",
+    "image": "/outputs/20261207-003241-33c9/20261207-003624-038a03/original.png",
+    "pixels": {},
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261207-003342-c6eeba",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "前景色改成纯白色吧",
+    "prompt": "修改图1：前景色改成纯白色吧。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风与比例：纯色平涂的大色块，边界清晰，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The light-gray eight-toothed gear shape with a circular center hole in <Picture 1> is <Subject 1>. The solid black background and central circular cutout in <Picture 1> are <Subject 2>. The flat, unshaded color-block graphic style of <Picture 1> is <Subject 3>. The target image shows <Subject 1> recolored to pure white against <Subject 2> while maintaining <Subject 3>. <Subject 1> is partially preserved; its eight-toothed silhouette, rounded corners, central circular hole, scale, and centered placement remain unchanged, while its fill color changes from light gray to pure white. <Subject 2> is fully preserved. <Subject 3> is fully preserved. The body of <Subject 1> is filled with uniform, solid pure white (#FFFFFF) with crisp, sharp boundaries against <Subject 2>, free of any gradients, textures, shadows, or additional colors.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9256,
+      "input_tokens": 5160,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3110,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  }
+]
