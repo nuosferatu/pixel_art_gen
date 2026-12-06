@@ -1147,6 +1147,19 @@ html[data-theme="dark"] .output-actions .circle-action {
   pointer-events: auto;
 }
 
+.drawer-brand {
+  display: none;
+  align-items: center;
+  min-height: 38px;
+  margin-bottom: 16px;
+  padding-left: 10px;
+  font-family: "Didot", "Bodoni MT", "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
 .drawer-header {
   display: flex;
   align-items: center;
@@ -1174,6 +1187,10 @@ body:has(main.home) #history-drawer {
   transform: translateX(0);
   visibility: visible;
   pointer-events: auto;
+}
+
+body:has(main.home) #history-drawer .drawer-brand {
+  display: flex;
 }
 
 body:has(main.home) #history-drawer .drawer-header,
@@ -1871,6 +1888,10 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
+  }
+
+  body:has(main.home) #history-drawer .drawer-brand {
+    display: none;
   }
 
   body:has(main.home) #history-drawer .drawer-header {
