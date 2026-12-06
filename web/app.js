@@ -375,7 +375,14 @@ function createSessionGroupHeader(label, withDivider = false) {
 function renderSessionList() {
   const list = el("session-list");
   list.replaceChildren();
-  el("history-empty").hidden = state.sessions.length > 0;
+  if (state.sessions.length === 0) {
+    list.append(createSessionGroupHeader("Recent"));
+    const empty = document.createElement("li");
+    empty.className = "session-empty-item";
+    empty.textContent = "No history yet.";
+    list.append(empty);
+    return;
+  }
   const pinned = state.sessions.filter((item) => item.pinned);
   const recent = state.sessions.filter((item) => !item.pinned);
 

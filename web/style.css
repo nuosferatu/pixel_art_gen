@@ -1069,7 +1069,8 @@ html[data-theme="dark"] .output-actions .circle-action {
 }
 
 .drawer-empty {
-  padding: 16px 4px;
+  margin: 0;
+  padding: 6px 10px;
 }
 
 /* 首页（桌面端）：左侧历史栏顶格固定常驻不可折叠。 */
@@ -1193,6 +1194,21 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+}
+
+.session-list li.session-empty-item {
+  display: block;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.session-list li.session-empty-item:hover {
+  background: transparent;
 }
 
 .session-list img {
