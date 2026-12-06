@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+.wrangler/
+.dev.vars
+__pycache__/
+*.pyc
+
+# 不存储由原图派生出的像素化图片（保留 original.png、参考图和元数据）
+outputs/*/*/16x16.png
+outputs/*/*/32x32.png
+outputs/*/*/64x64.png
+outputs/*/*/16x32.png
+outputs/*/*/32x64.png
+outputs/*/*/32x16.png
+outputs/*/*/64x32.png

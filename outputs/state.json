@@ -1,0 +1,14 @@
+{
+  "page": "editor",
+  "session": "20261206-221829-d6b6",
+  "current_id": "20261206-223750-5c1115",
+  "view": "original",
+  "reference_ids": [],
+  "input_ids": [],
+  "instruction": "",
+  "subject": "",
+  "shape_id": "1:1",
+  "model": "MiniMax-H3-Image",
+  "fast_mode": false,
+  "prompt_enhance": false
+}

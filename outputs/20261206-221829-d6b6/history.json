@@ -1,0 +1,104 @@
+[
+  {
+    "id": "20261206-221829-83a157",
+    "image": "/outputs/20261206-221829-d6b6/20261206-221829-83a157/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221829-d6b6/20261206-221829-83a157/16x16.png",
+      "32x32": "/outputs/20261206-221829-d6b6/20261206-221829-83a157/32x32.png",
+      "64x64": "/outputs/20261206-221829-d6b6/20261206-221829-83a157/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "generate",
+    "parent": null,
+    "model": "MiniMax-H3-Image",
+    "shape_id": "1:1",
+    "shape_label": "Square 1:1",
+    "output_size": "1024x1024",
+    "input_images": [],
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "生成一个品红色背景白灰色立式麦克风的图标",
+    "prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个品红色背景白灰色立式麦克风的图标。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "revised_prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个品红色背景白灰色立式麦克风的图标。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 4322,
+      "input_tokens": 226,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 226,
+        "image_tokens": 0
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    }
+  },
+  {
+    "id": "20261206-221900-a71499",
+    "image": "/outputs/20261206-221829-d6b6/20261206-221900-a71499/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221829-d6b6/20261206-221900-a71499/16x16.png",
+      "32x32": "/outputs/20261206-221829-d6b6/20261206-221900-a71499/32x32.png",
+      "64x64": "/outputs/20261206-221829-d6b6/20261206-221900-a71499/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-221829-83a157",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "不要人啊，我只要麦克风",
+    "prompt": "修改图1：不要人啊，我只要麦克风。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The light-gray microphone in the lower-left foreground of <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The flat vector illustration style with crisp edges and unshaded color blocks in <Picture 1> is <Subject 3>. The target image shows <Subject 1> isolated against <Subject 2> in the style of <Subject 3>, with the cartoon boy character, his purple overalls, and the diagonal brown-and-white staff from <Picture 1> completely removed. <Subject 1> is partially preserved; its design, color, scale, and lower-left position remain unchanged, while the right side of its U-shaped cradle and base previously occluded by the character's hand and the diagonal staff are now fully exposed. <Subject 2> is partially preserved; its solid magenta color and coverage remain, now expanding to fill the central and right regions vacated by the removed character and staff. <Subject 3> supplies the exact flat, lineless, gradient-free vector rendering style applied across the completed areas. In the newly exposed space around <Subject 1>, the right arm of the light-gray U-shaped holder and the right half of the rounded horizontal pedestal base terminate cleanly with smooth, symmetrical curves matching the left side, surrounded entirely by the uninterrupted, uniform expanse of <Subject 2>.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9553,
+      "input_tokens": 5457,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3407,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261206-223750-5c1115",
+    "image": "/outputs/20261206-221829-d6b6/20261206-223750-5c1115/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221829-d6b6/20261206-223750-5c1115/16x16.png",
+      "32x32": "/outputs/20261206-221829-d6b6/20261206-223750-5c1115/32x32.png",
+      "64x64": "/outputs/20261206-221829-d6b6/20261206-223750-5c1115/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-221900-a71499",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "麦克风放大居中啊，整张图我只要麦克风",
+    "prompt": "修改图1：麦克风放大居中啊，整张图我只要麦克风。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The light gray microphone icon in the lower-left corner of <Picture 1> is <Subject 1>. The solid magenta background in <Picture 1> is <Subject 2>. The flat, unshaded vector graphic style with crisp edges and exaggerated rounded proportions in <Picture 1> is <Subject 3>. The target image shows <Subject 1> enlarged and repositioned to the center of the canvas against <Subject 2>, rendered in <Subject 3>. <Subject 1> is partially preserved; its shape, structure, and light gray color with a white vertical highlight remain unchanged, while its scale increases and its position shifts from the lower-left corner to the exact center of the frame. <Subject 2> is partially preserved; its solid magenta color remains unchanged, while it now surrounds the centered <Subject 1> across the entire canvas. <Subject 3> is fully preserved. <Subject 1> occupies the central area of the square composition at a prominent, balanced scale with even margins around it, maintaining sharp boundaries against <Subject 2> without any added colors, gradients, textures, or shadows.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9378,
+      "input_tokens": 5282,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3232,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  }
+]

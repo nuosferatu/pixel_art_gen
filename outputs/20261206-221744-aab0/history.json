@@ -1,0 +1,170 @@
+[
+  {
+    "id": "20261206-221744-cbf6be",
+    "image": "/outputs/20261206-221744-aab0/20261206-221744-cbf6be/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221744-aab0/20261206-221744-cbf6be/16x16.png",
+      "32x32": "/outputs/20261206-221744-aab0/20261206-221744-cbf6be/32x32.png",
+      "64x64": "/outputs/20261206-221744-aab0/20261206-221744-cbf6be/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "generate",
+    "parent": null,
+    "model": "MiniMax-H3-Image",
+    "shape_id": "1:1",
+    "shape_label": "Square 1:1",
+    "output_size": "1024x1024",
+    "input_images": [],
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "生成一个皮克斯小台灯",
+    "prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个皮克斯小台灯。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "revised_prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个皮克斯小台灯。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 4316,
+      "input_tokens": 220,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 220,
+        "image_tokens": 0
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    }
+  },
+  {
+    "id": "20261206-224935-e241ee",
+    "image": "/outputs/20261206-221744-aab0/20261206-224935-e241ee/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221744-aab0/20261206-224935-e241ee/16x16.png",
+      "32x32": "/outputs/20261206-221744-aab0/20261206-224935-e241ee/32x32.png",
+      "64x64": "/outputs/20261206-221744-aab0/20261206-224935-e241ee/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-221744-cbf6be",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "你不认识皮克斯么",
+    "prompt": "修改图1：你不认识皮克斯么。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The yellow owl-like cartoon character wearing a blue tunic, dark boots, and carrying a sword in <Picture 1> is <Subject 1>. The solid pink background in <Picture 1> is <Subject 2>. The flat, unshaded vector illustration style with crisp edges, exaggerated chibi proportions, and solid color blocks in <Picture 1> is <Subject 3>. The centered composition and framing in <Picture 1> is <Subject 4>. The target image shows <Subject 1> redesigned into a Pixar-inspired character aesthetic while strictly maintaining <Subject 2>, <Subject 3>, and <Subject 4>. <Subject 1> is partially preserved; its core identity, pose, outfit, weapon, and existing color palette remain, while its facial features and body proportions are refined to evoke Pixar character design within the constraints of <Subject 3>. <Subject 2> is fully preserved. <Subject 3> is fully preserved. <Subject 4> is fully preserved. On <Subject 1>, the head and ears gain slightly more expressive, rounded contours and subtle structural definition, the large eyes feature distinct, clean-cut white sclera shapes and larger dark pupils positioned for an engaging gaze, and the mouth forms a more expressive curved smile, all rendered purely through the crisp, gradient-free, textureless flat color blocks of <Subject 3> using only the original colors.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9556,
+      "input_tokens": 5460,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3410,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261206-225013-a02150",
+    "image": "/outputs/20261206-221744-aab0/20261206-225013-a02150/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221744-aab0/20261206-225013-a02150/16x16.png",
+      "32x32": "/outputs/20261206-221744-aab0/20261206-225013-a02150/32x32.png",
+      "64x64": "/outputs/20261206-221744-aab0/20261206-225013-a02150/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-224935-e241ee",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "皮克斯啊，就是皮克斯动画公司，吉祥物是一个小台灯",
+    "prompt": "修改图1：皮克斯啊，就是皮克斯动画公司，吉祥物是一个小台灯。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The yellow owl-like cartoon mascot character in <Picture 1> is <Subject 1>. The solid pink background and centered composition in <Picture 1> are <Subject 2>. The flat-color vector illustration style with bold color blocks, crisp boundaries, and exaggerated chibi proportions in <Picture 1> is <Subject 3>. The target image shows <Subject 1> holding a miniature Pixar-style desk lamp instead of the sword and scabbard from <Picture 1>, while maintaining <Subject 2> and <Subject 3>. <Subject 1> is partially preserved; its character identity, head, facial expression, blue shirt, dark pants, shoes, and standing pose remain unchanged, while its hands now hold the new desk lamp. <Subject 2> is fully preserved. <Subject 3> supplies the exact flat-color rendering style transferred to the newly added desk lamp. In place of the removed weapon across the torso, <Subject 1> holds a compact Pixar Luxo Jr.-inspired desk lamp rendered strictly within the existing palette of yellow, orange, light blue, white, dark gray, and pink without introducing any new colors. The lamp features a rounded dome shade tilted forward, a jointed articulated arm, and a circular base with a small toggle switch, all constructed from large, solid-colored geometric shapes with sharp edges, no gradients, no soft shadows, and no fine outlines.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9558,
+      "input_tokens": 5462,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3412,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261206-225129-78d727",
+    "image": "/outputs/20261206-221744-aab0/20261206-225129-78d727/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221744-aab0/20261206-225129-78d727/16x16.png",
+      "32x32": "/outputs/20261206-221744-aab0/20261206-225129-78d727/32x32.png",
+      "64x64": "/outputs/20261206-221744-aab0/20261206-225129-78d727/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-225013-a02150",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "只要台灯，把人物删掉",
+    "prompt": "修改图1：只要台灯，把人物删掉。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The orange desk lamp with a yellow base in <Picture 1> is <Subject 1>. The solid pink background in <Picture 1> is <Subject 2>. The flat-color cartoon illustration style with crisp edges and no gradients or textures in <Picture 1> is <Subject 3>. The target image shows only <Subject 1> centered against <Subject 2> in the style of <Subject 3>, with the yellow owl-like character from <Picture 1> completely removed. <Subject 1> is partially preserved; its design, colors, pose, and position remain, while the sections previously occluded by the character's hands are now fully exposed. <Subject 2> is partially preserved; its solid color remains, while it expands to fill the space previously occupied by the removed character. <Subject 3> supplies the exact flat-color, clean-edged rendering style transferred to the newly completed regions of <Subject 1> and <Subject 2>. Where the character's hands and body were removed, the lower arm segment, hinge joint, and circular yellow base of <Subject 1> are seamlessly completed with clean, unoccluded outlines and flat color blocks, surrounded entirely by the uninterrupted expanse of <Subject 2>.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9452,
+      "input_tokens": 5356,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3306,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261206-225150-57a13f",
+    "image": "/outputs/20261206-221744-aab0/20261206-225150-57a13f/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-221744-aab0/20261206-225150-57a13f/16x16.png",
+      "32x32": "/outputs/20261206-221744-aab0/20261206-225150-57a13f/32x32.png",
+      "64x64": "/outputs/20261206-221744-aab0/20261206-225150-57a13f/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-225129-78d727",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "台灯放大居中啊",
+    "prompt": "修改图1：台灯放大居中啊。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The orange and yellow desk lamp in the lower-left area of <Picture 1> is <Subject 1>. The solid pink background in <Picture 1> is <Subject 2>. The flat-color, bold-block illustration style with crisp edges and exaggerated chibi proportions in <Picture 1> is <Subject 3>. The target image shows <Subject 1> enlarged and repositioned to the center of the canvas against <Subject 2>, maintaining <Subject 3>. <Subject 1> is partially preserved; its design, colors, pose, and orientation remain unchanged, while its scale increases and its position shifts from the lower-left quadrant to the exact center of the frame. <Subject 2> is fully preserved. <Subject 3> is fully preserved. In the center of the canvas, <Subject 1> occupies a significantly larger portion of the frame, standing prominently as the central focal point while surrounded evenly by the open expanse of <Subject 2>, rendered strictly with clean, sharp-edged flat color blocks without gradients, soft shadows, textures, or fine lines.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9337,
+      "input_tokens": 5241,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3191,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  }
+]

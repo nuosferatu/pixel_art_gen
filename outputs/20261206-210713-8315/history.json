@@ -1,0 +1,104 @@
+[
+  {
+    "id": "20261206-210713-b92b41",
+    "image": "/outputs/20261206-210713-8315/20261206-210713-b92b41/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-210713-8315/20261206-210713-b92b41/16x16.png",
+      "32x32": "/outputs/20261206-210713-8315/20261206-210713-b92b41/32x32.png",
+      "64x64": "/outputs/20261206-210713-8315/20261206-210713-b92b41/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "generate",
+    "parent": null,
+    "model": "MiniMax-H3-Image",
+    "shape_id": "1:1",
+    "shape_label": "Square 1:1",
+    "output_size": "1024x1024",
+    "input_images": [],
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "生成一个射手座图片，背景平红色",
+    "prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个射手座图片，背景平红色。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "revised_prompt": "Q 版扁平卡通风格的游戏角色素材：生成一个射手座图片，背景平红色。\n要求：\n1. 纯色平涂的大色块，每个部位只用一两种颜色，色块之间边界清晰、明暗对比强。\n2. 不要渐变、柔和阴影、高光过渡、纹理、噪点或细碎的小装饰。\n3. Q 版夸张比例：头大身小，眼睛、嘴等五官画得大而简单，手脚粗短但清楚可辨。\n4. 服装、道具和武器的关键特征放大、加粗、简化，一眼就能认出是什么，不要细线条和细长的部件。\n5. 使用有限的调色板，整张图的颜色不超过 16 种，相邻部位用差别明显的颜色。\n6. 只画一个完整的主体，居中并尽量占满画面，四周只留少量空隙。\n7. 背景是与主体颜色差别明显的单一纯色，不要地面、投影、文字、边框或水印。",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 4318,
+      "input_tokens": 222,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 222,
+        "image_tokens": 0
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    }
+  },
+  {
+    "id": "20261206-211001-10ec87",
+    "image": "/outputs/20261206-210713-8315/20261206-211001-10ec87/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-210713-8315/20261206-211001-10ec87/16x16.png",
+      "32x32": "/outputs/20261206-210713-8315/20261206-211001-10ec87/32x32.png",
+      "64x64": "/outputs/20261206-210713-8315/20261206-211001-10ec87/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-210713-b92b41",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "射手座当然是弓箭了 你这怎么拿了一把刀呢 而且射手座角色应该是一个人马 不是一个人",
+    "prompt": "修改图1：射手座当然是弓箭了 你这怎么拿了一把刀呢 而且射手座角色应该是一个人马 不是一个人。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The blue-haired chibi character in <Picture 1> is <Subject 1>. The solid red background and centered full-body composition in <Picture 1> are <Subject 2>. The flat, lineless vector art style with crisp edges and bold color blocks in <Picture 1> is <Subject 3>. The color palette of blues, teals, yellows, grays, pale skin tones, and off-whites on the character in <Picture 1> is <Subject 4>. The target image transforms <Subject 1> into a Sagittarius centaur archer holding a bow and arrow instead of the sword from <Picture 1>, while maintaining <Subject 2>, <Subject 3>, and <Subject 4>. <Subject 1> is partially preserved; the head, facial features, hairstyle, hair accessories, upper torso outfit, and arm proportions remain, while the lower human legs and boots are replaced by an equine horse body and hooves, and the right hand's grip adjusts to hold a bow. <Subject 2> is fully preserved. <Subject 3> supplies the exact flat-color, lineless, hard-edged visual style transferred to the new centaur anatomy and archery equipment. <Subject 4> supplies the exact existing colors transferred to the new equine lower body and bow without introducing any new hues. Beneath the retained waistband of <Subject 1>, the two short human legs and green boots are replaced by a compact, rounded chibi-proportioned horse torso that extends backward to the left, supported by four short, stubby equine legs ending in simple flat-shaded gray hooves matching the metallic gray of the hair ornaments. A curved bow colored in teal and light blue-gray is held in the character's right hand, with a straight shaft arrow nocked and pointing toward the lower left where the sword previously was. All newly introduced centaur and weapon shapes use solid, unshaded color blocks from <Subject 4> with sharp, clean boundaries and zero gradients or outlines.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 10013,
+      "input_tokens": 5917,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3867,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  },
+  {
+    "id": "20261206-211038-98d099",
+    "image": "/outputs/20261206-210713-8315/20261206-211038-98d099/original.png",
+    "pixels": {
+      "16x16": "/outputs/20261206-210713-8315/20261206-211038-98d099/16x16.png",
+      "32x32": "/outputs/20261206-210713-8315/20261206-211038-98d099/32x32.png",
+      "64x64": "/outputs/20261206-210713-8315/20261206-211038-98d099/64x64.png"
+    },
+    "actual_size": "1024x1024",
+    "kind": "edit",
+    "parent": "20261206-211001-10ec87",
+    "model": "MiniMax-H3-Image",
+    "reference_ids": [],
+    "input_ids": [],
+    "upload_count": 0,
+    "user_text": "两只手拉弓射箭啊",
+    "prompt": "修改图1：两只手拉弓射箭啊。\n除上述修改外，保持图1的主体、构图、配色和背景不变。\n保持图1的画风：纯色平涂的大色块，边界清晰，Q 版夸张比例，不要渐变、柔和阴影、纹理或细线条，不要增加新的颜色。",
+    "revised_prompt": "The chibi archer character in <Picture 1> is <Subject 1>. The solid red background in <Picture 1> is <Subject 2>. The flat vector illustration style with crisp edges, solid color blocks, and no gradients or textures in <Picture 1> is <Subject 3>. The target image shows <Subject 1> actively drawing the bow with both hands against <Subject 2>, rendered in <Subject 3>. <Subject 1> is partially preserved; its head, hair, facial expression, outfit, lower body, and bow-and-arrow design remain unchanged, while the pose of its arms and hands changes from holding the bow at rest to a two-handed shooting stance. <Subject 2> is fully preserved. <Subject 3> supplies the exact visual medium and rendering treatment transferred to the modified arm and weapon positions of <Subject 1>. In the updated pose of <Subject 1>, one arm extends forward to grip the center handle of the green bow firmly, while the other arm bends back toward the chest as the hand pulls the white bowstring taut beside the cheek. The arrow rests across the bow grip, angled forward in alignment with the drawn string, with all newly positioned limbs and weapon parts rendered in the existing solid colors and clean geometric shapes without any new hues or shading.",
+    "usage": {
+      "generated_images": 1,
+      "total_tokens": 9496,
+      "input_tokens": 5400,
+      "output_tokens": 4096,
+      "input_tokens_details": {
+        "text_tokens": 3350,
+        "image_tokens": 2050
+      },
+      "output_tokens_details": {
+        "image_tokens": 4096
+      }
+    },
+    "upload_images": []
+  }
+]
