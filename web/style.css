@@ -682,43 +682,137 @@ main.home #chat-panel {
   margin-left: auto;
 }
 
+.model-picker {
+  position: relative;
+}
+
 .model-chip {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   height: 38px;
-  padding: 0 10px 0 14px;
+  padding: 0 11px 0 14px;
+  border: 0;
   border-radius: 999px;
+  background: transparent;
   color: var(--text-secondary);
-  transition: background-color 0.15s ease;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.model-chip:hover {
+.model-chip:hover,
+.model-chip[aria-expanded="true"] {
   background: var(--surface-muted);
+  color: var(--text);
 }
 
 .model-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
 }
 
-.model-chip svg {
+.model-chip .model-chevron {
   flex: none;
   pointer-events: none;
+  transition: transform 0.18s ease;
 }
 
-.model-chip select {
+.model-chip[aria-expanded="true"] .model-chevron {
+  transform: rotate(180deg);
+}
+
+/* Gemini 风格自定义模型下拉菜单。 */
+.model-menu {
   position: absolute;
-  inset: 0;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 900;
+  min-width: 248px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: model-menu-in 0.14s ease-out;
+}
+
+.model-menu[hidden] {
+  display: none;
+}
+
+@keyframes model-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.model-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  height: 100%;
-  margin: 0;
+  padding: 10px 12px;
   border: 0;
-  opacity: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.model-option:hover {
+  background: var(--surface-list-hover);
+}
+
+.model-option.selected {
+  background: var(--accent-soft);
+}
+
+.model-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.model-option-name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.model-option-desc {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.model-option-check {
+  flex: none;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.model-option.selected .model-option-check {
+  opacity: 1;
 }
 
 /* ==========================================================================

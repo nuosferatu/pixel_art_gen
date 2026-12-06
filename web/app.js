@@ -1709,10 +1709,57 @@ function loadSession(session) {
   setPage(uiState.page === "editor" && state.entries.length > 0 ? "editor" : "home");
 }
 
+const MODEL_DESCRIPTIONS = {
+  "MiniMax-H3-Image": "Higher quality image generation",
+  "MiniMax-H3-Image-Highspeed": "Faster image generation",
+};
+
+function closeModelMenu() {
+  const menu = el("model-menu");
+  const trigger = el("model-trigger");
+  if (menu) {
+    menu.hidden = true;
+  }
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
+  }
+}
+
+function toggleModelMenu() {
+  const menu = el("model-menu");
+  const trigger = el("model-trigger");
+  if (!menu || !trigger) {
+    return;
+  }
+  const willOpen = menu.hidden;
+  menu.hidden = !willOpen;
+  trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
 function syncModelLabel() {
-  const select = el("model-select");
-  const selected = select.options[select.selectedIndex];
-  el("model-label").textContent = selected ? selected.textContent : "";
+  const currentId = el("model-select").value;
+  const selected = state.models.find((item) => item.id === currentId) || state.models[0];
+  el("model-label").textContent = selected ? selected.label : "";
+  const menu = el("model-menu");
+  if (menu) {
+    menu.querySelectorAll(".model-option").forEach((btn) => {
+      const isSelected = btn.dataset.modelId === (selected ? selected.id : "");
+      btn.classList.toggle("selected", isSelected);
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
+  }
+}
+
+function selectModel(modelId, shouldPersist = true) {
+  if (!state.models.some((item) => item.id === modelId)) {
+    return;
+  }
+  el("model-select").value = modelId;
+  syncModelLabel();
+  closeModelMenu();
+  if (shouldPersist) {
+    persistUiState(true);
+  }
 }
 
 function applySavedHomeControls(uiState) {
@@ -1728,13 +1775,52 @@ function applySavedHomeControls(uiState) {
 function renderModelOptions(models) {
   state.models = models;
   const select = el("model-select");
-  select.replaceChildren();
+  const menu = el("model-menu");
+  menu.replaceChildren();
   models.forEach((model) => {
-    const option = document.createElement("option");
-    option.value = model.id;
-    option.textContent = model.label;
-    select.append(option);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "model-option";
+    button.setAttribute("role", "option");
+    button.dataset.modelId = model.id;
+
+    const info = document.createElement("span");
+    info.className = "model-option-info";
+    const nameEl = document.createElement("span");
+    nameEl.className = "model-option-name";
+    nameEl.textContent = model.label;
+    info.append(nameEl);
+
+    const descText = model.description || MODEL_DESCRIPTIONS[model.id] || "";
+    if (descText) {
+      const descEl = document.createElement("span");
+      descEl.className = "model-option-desc";
+      descEl.textContent = descText;
+      info.append(descEl);
+    }
+
+    const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    check.setAttribute("class", "model-option-check");
+    check.setAttribute("viewBox", "0 0 24 24");
+    check.setAttribute("width", "18");
+    check.setAttribute("height", "18");
+    check.setAttribute("fill", "none");
+    check.setAttribute("stroke", "currentColor");
+    check.setAttribute("stroke-width", "2.2");
+    check.setAttribute("stroke-linecap", "round");
+    check.setAttribute("stroke-linejoin", "round");
+    check.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M5 13l4 4L19 7");
+    check.append(path);
+
+    button.append(info, check);
+    button.addEventListener("click", () => selectModel(model.id, true));
+    menu.append(button);
   });
+  if (!select.value || !models.some((item) => item.id === select.value)) {
+    select.value = models[0] ? models[0].id : "";
+  }
   syncModelLabel();
 }
 
@@ -1879,6 +1965,10 @@ async function init() {
         closeSessionInfoModal();
         return;
       }
+      if (!el("model-menu").hidden) {
+        closeModelMenu();
+        return;
+      }
       if (!el("session-menu").hidden) {
         closeSessionMenu();
         return;
@@ -1890,9 +1980,14 @@ async function init() {
   });
   el("generate-files").addEventListener("change", () => addUploads("generate"));
   el("edit-files").addEventListener("change", () => addUploads("edit"));
-  el("model-select").addEventListener("change", () => {
-    syncModelLabel();
-    persistUiState(true);
+  el("model-trigger").addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleModelMenu();
+  });
+  document.addEventListener("click", (event) => {
+    if (!el("model-menu").hidden && !event.target.closest("#model-picker")) {
+      closeModelMenu();
+    }
   });
   el("subject").addEventListener("input", () => persistUiState(false));
   el("instruction").addEventListener("input", () => persistUiState(false));
