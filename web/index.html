@@ -41,10 +41,6 @@
     </button>
   </header>
 
-  <p id="key-warning" class="warning" data-i18n="keyWarning" hidden>
-    MINIMAX_API_KEY is not set. Set it and restart the server.
-  </p>
-
   <!-- 两个页面（单页内切换）：home（首页，仅生成框）和 editor（编辑页，左侧输出、右侧预设输入与修改）。 -->
   <main class="home">
     <h2 class="home-title" data-i18n="homeTitle">What would you like to draw?</h2>
@@ -65,11 +61,24 @@
           <input type="file" id="generate-files" accept="image/png,image/jpeg,image/webp" multiple hidden>
         </label>
         <div id="shape-options" class="options segmented-options"></div>
+        <div class="composer-picker shape-picker" id="shape-picker">
+          <button id="shape-trigger" type="button" class="model-chip" data-i18n-tooltip="aspectRatio"
+                  aria-haspopup="listbox" aria-expanded="false">
+            <span id="shape-label" class="model-label" data-i18n="size">Size</span>
+            <svg class="model-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="shape-menu" class="model-menu shape-menu" role="listbox" aria-label="Aspect ratio"
+               data-i18n-aria="aspectRatio" hidden></div>
+        </div>
         <div class="composer-actions">
           <div class="model-picker" id="model-picker">
             <button id="model-trigger" type="button" class="model-chip" data-i18n-tooltip="switchModel"
                     aria-haspopup="listbox" aria-expanded="false">
-              <span id="model-label" class="model-label"></span>
+              <span id="model-label" class="model-label model-label-full"></span>
+              <span class="model-label model-label-compact" data-i18n="model">Model</span>
               <svg class="model-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 9l6 6 6-6"></path>
@@ -91,13 +100,40 @@
       </div>
     </section>
 
-    <div id="prompt-tags" class="prompt-tags" role="group"
-         aria-label="Optional style and subject keywords" data-i18n-aria="promptTagsAria" hidden></div>
+    <div id="prompt-tags-section" class="prompt-tags-section" hidden>
+      <button id="prompt-tags-toggle" type="button" class="prompt-tags-toggle"
+              aria-expanded="false" aria-controls="prompt-tags">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+          <line x1="7" y1="7" x2="7.01" y2="7"></line>
+        </svg>
+        <span id="prompt-tags-toggle-label" data-i18n="keywords">Keywords</span>
+        <svg class="tags-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+      <div id="prompt-tags" class="prompt-tags" role="group"
+           aria-label="Optional style and subject keywords" data-i18n-aria="promptTagsAria"></div>
+    </div>
 
     <section class="panel" id="viewer-panel">
       <div class="output-header">
         <h2 data-i18n="output">Output</h2>
         <div id="view-options" class="options segmented-options" hidden></div>
+        <div class="composer-picker view-picker" id="view-picker" hidden>
+          <button id="view-trigger" type="button" class="model-chip" data-i18n-tooltip="imageSize"
+                  aria-haspopup="listbox" aria-expanded="false">
+            <span id="view-label" class="model-label" data-i18n="size">Size</span>
+            <svg class="model-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="view-menu" class="model-menu view-menu" role="listbox" aria-label="Image size"
+               data-i18n-aria="imageSize" hidden></div>
+        </div>
         <div id="output-controls" class="output-actions" hidden>
           <button id="output-info-button" type="button" class="icon-button circle-action"
                   aria-label="Version info"
@@ -281,7 +317,7 @@
           <div id="info-usage-list" class="info-usage-list"></div>
         </div>
       </div>
-      <div id="version-info-nav" class="info-nav" hidden>
+      <div id="version-info-nav" class="info-nav">
         <button id="version-info-prev" type="button" class="icon-button info-nav-button"
                 aria-label="Previous version"
                 data-i18n-tooltip="prevVersion" data-i18n-aria="prevVersionAria">
@@ -296,6 +332,15 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </button>
+        <button id="version-info-nav-close" type="button" class="icon-button info-nav-button info-nav-close"
+                aria-label="Close"
+                data-i18n-tooltip="closeEsc" data-i18n-aria="close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18"></path>
+            <path d="M6 6l12 12"></path>
           </svg>
         </button>
       </div>

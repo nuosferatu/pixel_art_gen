@@ -25,7 +25,7 @@ from pathlib import Path
 try:
     from PIL import Image
 except ImportError:
-    sys.exit("缺少依赖 Pillow，请在当前环境中安装后再运行（pip install Pillow）。")
+    Image = None
 
 ROOT = Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
@@ -349,6 +349,8 @@ def build_edit_prompt(instruction, reference_count):
 
 def pixelate(image, width, height):
     """把图片按目标尺寸分格，每格取出现最多的颜色，返回目标尺寸的图片。"""
+    if Image is None:
+        raise RuntimeError("缺少依赖 Pillow，无法在服务端执行像素化。")
     source = image.convert("RGB")
     # 先把相近的颜色归为一类再投票，避免细微色差分散票数。
     coarse = source.point(lambda value: value & 0xF8)
@@ -375,6 +377,8 @@ def pixelate(image, width, height):
 
 def write_pixel_images(entry_dir):
     """为目录里的原图生成所有同比例的像素图，返回 {"宽x高": 访问路径}。"""
+    if Image is None:
+        raise RuntimeError("缺少依赖 Pillow，无法在服务端执行像素化。")
     pixels = {}
     with Image.open(entry_dir / ORIGINAL_NAME) as image:
         source_width, source_height = image.size

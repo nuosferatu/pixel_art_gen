@@ -23,7 +23,7 @@
 - 对话式修改：基于某个版本输入修改要求，得到新版本。
 - 浏览器端即时像素化：在前端用 Canvas 按同比例目标尺寸即时计算像素图并支持本地下载；本地 `outputs/` 与云端 R2 均只保存原图，不存储派生像素图。
 - 双后端同构架构：本地 `server.py`（Python 标准库 + 本地磁盘）与云端 `worker.js`（Cloudflare Worker + Static Assets + R2）实现完全一致的 API，前端 `web/` 零构建直接复用。
-- 单页双视图 UI（Gemini 风格，支持日/夜间模式切换及中英文双语切换，首次访问默认英文与深色主题，切换后通过 `localStorage` 在当前浏览器记忆）：首页居中大圆角输入卡片 + 输入框下方胶囊样式的可选游戏素材关键字标签（共 22 项，支持中英文双语显示，覆盖角色/NPC/怪物/头像/图标/UI/武器/防具/道具/场景/建筑/自然/瓦片/特效/构图/视角/描边，多选切换，未选时仅保留基础扁平大色块提示词，不再写死 Q 版角色） + 编辑页左右分栏自适应视口高度；宽屏（`>= 1400px`）左侧常驻 360px 历史侧边栏，非宽屏（`< 1400px`）使用左上角折叠按钮下方的圆角悬浮历史抽屉，左下角并排放置主题切换与中英文切换按钮；支持自定义模型下拉、会话置顶/重命名/删除/Session info 弹窗、Version info 详情弹窗（支持 `↑/↓` 切换版本、Images/Prompt/Usage 分区预览）以及 DeepSeek 异步自动命名。
+- 单页双视图 UI（Gemini 风格，支持日/夜间模式切换及中英文双语切换，首次访问默认英文与深色主题，切换后通过 `localStorage` 在当前浏览器记忆）：首页居中大圆角输入卡片 + 输入框下方胶囊样式的可选游戏素材关键字标签（共 22 项，支持中英文双语显示，覆盖角色/NPC/怪物/头像/图标/UI/武器/防具/道具/场景/建筑/自然/瓦片/特效/构图/视角/描边，多选切换，未选时仅保留基础扁平大色块提示词，不再写死 Q 版角色） + 编辑页左右分栏自适应视口高度；宽屏（`>= 1400px`）左侧常驻 360px 历史侧边栏，非宽屏（`< 1400px`）使用左上角折叠按钮下方的圆角悬浮历史抽屉，左下角并排放置主题切换与中英文切换按钮；手机端（`<= 640px`）采用单行紧凑工具栏（`+`、收起显示 `Size`/`尺寸` 的比例下拉、收起显示 `Model`/`模型` 的模型下拉、`↑`）、一行一个的参考图列表（含复选框、缩略图、文件名、移除按钮）以及默认折叠的可展开关键字标签区；支持自定义模型下拉、会话置顶/重命名/删除/Session info 弹窗、Version info 详情弹窗（支持 `↑/↓` 切换版本、Images/Prompt/Usage 分区预览）以及 DeepSeek 异步自动命名。
 - 状态持久化（`outputs/state.json` + 浏览器 `sessionStorage` 标签页隔离）、按请求分目录存储、旧数据迁移、token 用量记录和显示。
 - Git 仓库初始化与 Cloudflare Worker + R2 部署（线上地址 `https://pixel-art-gen.nuosferatu.workers.dev`）。
 
@@ -44,8 +44,8 @@
 
 ### 3.1 本地 Python 调试（推荐快速开发）
 
-- Python 3.9 或更高。
-- 第三方依赖只有 **Pillow**（仅保留用于兼容 `server.py` 内置像素化工具函数，实际运行主流程已改为前端像素化）。其余全部是标准库。
+- Python 3.9 或更高，**无需任何第三方依赖**即可启动（`Pillow` 已改为可选导入，仅在调用旧版服务端像素化工具函数时才需要）。
+- 无 API key 时也可以直接 `python3 server.py` 启动做本地 UI 样式调试：页面不再显示顶部缺 key 警告横幅，历史记录浏览、像素化、弹窗、主题/语言切换等均正常展示，仅实际发起生图/改图会提示缺少 `MINIMAX_API_KEY`，DeepSeek 自动命名会静默跳过。
 
 ```bash
 conda create -n pixel_art python=3.11
@@ -102,10 +102,11 @@ MINIMAX_API_KEY=你的key
 # MINIMAX_BASE_URL=https://api.minimax.cn/v1
 ```
 
-启动 Wrangler 本地仿真环境（同时模拟 Static Assets 与本地 R2 Bucket，数据保存在 `.wrangler/`）：
+启动 Wrangler 本地仿真环境（同时模拟 Static Assets 与本地 R2 Bucket，数据保存在 `.wrangler/`；首次启动或本地 R2 为空时会自动将本地 `outputs/` 里的历史会话、原图与状态同步进本地 R2，方便无 API key 时直接调试 UI）：
 
 ```bash
-npm run dev                 # 等价于 wrangler dev
+npm run dev                 # 若本地 R2 为空则先同步 outputs/，再启动 wrangler dev
+npm run seed:local          # 手动将本地 outputs/ 全量重新同步到本地 Wrangler R2
 ```
 
 ### 3.3 云端部署（Cloudflare Workers + R2）
@@ -223,7 +224,8 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.minimax.cn/v1/models \
 server.py            本地服务：托管页面、转发 MiniMax/DeepSeek 请求、本地磁盘持久化历史
 worker.js            Cloudflare Worker 后端：通过 Static Assets 托管页面，转发 MiniMax/DeepSeek 请求，用 R2 持久化历史与图片
 wrangler.jsonc       Cloudflare Worker 配置（绑定 R2 Bucket `pixel-art-gen-outputs` 与 `./web` 静态资源）
-package.json         安装 Wrangler CLI（`npm run dev` 本地仿真、`npm run deploy` 云端部署）
+package.json         安装 Wrangler CLI（`npm run dev` 本地仿真、`npm run seed:local` 同步本地数据到仿真 R2、`npm run deploy` 云端部署）
+scripts/seed-local-r2.mjs  将本地 `outputs/` 同步到 Wrangler 本地仿真 R2（`.wrangler/state/v3`）的脚本
 web/index.html       页面结构
 web/app.js           页面逻辑（原生 JavaScript，无框架；在浏览器端基于原图即时 Canvas 像素化并支持本地下载）
 web/style.css        样式（Gemini 风格日/夜间 Design Tokens 与响应式布局）
@@ -342,6 +344,7 @@ outputs/ (或 R2 bucket 根目录)
   - 宽屏（`>= 1400px`）：首页与编辑页统一常驻左侧 360px 历史侧边栏（顶部显示衬线品牌标题 `Pixel Art Generator`，左下角常驻主题切换按钮），隐藏折叠菜单按钮。
   - 非宽屏（`< 1400px`）：点击左上角汉堡菜单按钮，在按钮下方弹出圆角悬浮历史抽屉，主题切换按钮随抽屉显示在其左下角。
   - 窄屏（`<= 900px`）：编辑页左右分栏自动切换为上下单栏流式布局。
+  - 手机端（`<= 640px`）：首页工具栏改为单行排列（`+` 上传按钮、收起仅显示 `Size`/`尺寸` 且展开显示完整比例与像素尺寸的下拉列表、收起仅显示 `Model`/`模型` 且展开显示完整模型名的下拉列表、`↑` 发送按钮）；上传参考图改为一行一个，显示复选框、缩略图、超长自动截断的文件名（优先保证不撑破容器宽度）与移除按钮；关键字标签区默认折叠，由胶囊按钮展开/收起（已选时展示计数）；编辑页隐藏顶栏品牌标题避免与会话标题重叠，`Output` 尺寸切换改为 `Size`/`尺寸` 下拉列表，编辑页及会话/版本信息弹窗均支持高度不足时整体滚动，触屏设备默认展示列表行操作按钮并禁用悬浮 tooltip。
 - **首页（Home）**：视觉重心位于视口正中略偏上，衬线大标题 `What would you like to draw?` 下方为大圆角输入卡片，包含主体描述、正方形上传参考图（点击弹出模态大图预览、左下角细边框 checkbox 勾选、右上角 `×` 删除）、`+` 添加参考图按钮、分段胶囊比例选择（悬浮提示请求尺寸）、Gemini 风格自定义模型下拉菜单（`MiniMax H3` / `MiniMax H3 Fast`）和圆形 `↑` 生成按钮。点击生成后立刻进入编辑页。
 - **编辑页（Editor）**：顶栏居中胶囊按钮展示当前会话标题（点击打开 Session info 弹窗，支持行内重命名），右侧提供新会话图标按钮；桌面端自适应浏览器视口高度（图片画布使用 CSS Container Query `cqw/cqh` 随窗口高度实时等比缩放）。界面分为两栏：
   - 左边是 Output：顶部为分段胶囊视图切换（`Original (WxH)` 与各像素尺寸）、圆形 `i` 详情按钮（打开当前版本的 Version info 卡片）和圆形下载按钮；下方为纯净画布区（加载中显示极简旋转 loading 图标）。

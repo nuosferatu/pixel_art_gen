@@ -9,12 +9,12 @@ const I18N = {
     drawingHistory: "Menu",
     toggleHistory: "Menu",
     newConversation: "New conversation",
-    keyWarning: "MINIMAX_API_KEY is not set. Set it and restart the server.",
     homeTitle: "What would you like to draw?",
     subjectLabel: "Subject",
     subjectPlaceholder: "e.g. a wizard holding a magic staff, a treasure chest, or a forest scene",
     addRefImages: "Upload reference images",
     aspectRatio: "Aspect ratio",
+    size: "Size",
     shapeSizeTooltip: "Generate at {size}",
     model: "Model",
     switchModel: "Switch image model",
@@ -22,7 +22,10 @@ const I18N = {
     generate: "Generate",
     generateTooltip: "Generate image",
     promptTagsAria: "Optional style and subject keywords",
+    keywords: "Keywords",
+    keywordsCount: "Keywords ({count})",
     output: "Output",
+    imageSize: "Image size",
     original: "Original",
     viewOriginalTooltip: "View original ({size})",
     viewOriginalSimple: "View original image",
@@ -58,6 +61,7 @@ const I18N = {
     deleteSessionTooltip: "Permanently delete this conversation",
     clickToZoom: "Click to view full image",
     confirm: "Confirm",
+    errorTitle: "Error",
     cancel: "Cancel",
     ok: "OK",
     save: "Save",
@@ -88,7 +92,7 @@ const I18N = {
     legacyUploads: "{count} uploaded reference image(s) (not saved in older version).",
     submitted: "Submitted",
     submittedPromptTooltip: "Prompt submitted to the model",
-    modelRevised: "Model revised",
+    modelRevised: "Model input",
     revisedPromptTooltip: "Model-revised prompt",
     totalTokens: "Total tokens",
     input: "Input",
@@ -127,12 +131,12 @@ const I18N = {
     drawingHistory: "菜单",
     toggleHistory: "菜单",
     newConversation: "新建会话",
-    keyWarning: "未设置环境变量 MINIMAX_API_KEY，请设置后重启服务。",
     homeTitle: "想画点什么？",
     subjectLabel: "主体描述",
     subjectPlaceholder: "例如：手持魔法杖的法师、宝箱或森林场景",
     addRefImages: "上传参考图",
     aspectRatio: "画面比例",
+    size: "尺寸",
     shapeSizeTooltip: "生成尺寸 {size}",
     model: "模型",
     switchModel: "切换图像生成模型",
@@ -140,7 +144,10 @@ const I18N = {
     generate: "生成",
     generateTooltip: "生成图片",
     promptTagsAria: "可选风格与主体关键字",
+    keywords: "关键字",
+    keywordsCount: "关键字（{count}）",
     output: "输出",
+    imageSize: "图片尺寸",
     original: "原图",
     viewOriginalTooltip: "查看原图（{size}）",
     viewOriginalSimple: "查看原图",
@@ -176,6 +183,7 @@ const I18N = {
     deleteSessionTooltip: "永久删除此会话及图片",
     clickToZoom: "点击查看大图",
     confirm: "确认",
+    errorTitle: "错误",
     cancel: "取消",
     ok: "确定",
     save: "保存",
@@ -206,7 +214,7 @@ const I18N = {
     legacyUploads: "包含 {count} 张上传参考图（旧版本未保存文件）。",
     submitted: "发送内容",
     submittedPromptTooltip: "实际发送给模型的提示词",
-    modelRevised: "模型改写",
+    modelRevised: "模型输入",
     revisedPromptTooltip: "模型增强改写后的提示词",
     totalTokens: "总 Tokens",
     input: "输入",
@@ -260,6 +268,7 @@ const state = {
   targetSizes: DEFAULT_TARGET_SIZES,
   promptTags: [],
   selectedTags: new Set(),
+  tagsExpanded: false,
   models: [],
   sessions: [],
   maxReferenceImages: 16,
@@ -333,6 +342,7 @@ function showDialog({
   placeholder = "",
   okLabel = "OK",
   danger = false,
+  showCancel = true,
 }) {
   if (dialogResolver) {
     dialogResolver(null);
@@ -351,6 +361,7 @@ function showDialog({
     inputEl.placeholder = placeholder;
   }
 
+  el("dialog-cancel").hidden = !showCancel;
   const okBtn = el("dialog-ok");
   okBtn.textContent = okLabel;
   okBtn.className = danger ? "inline-button danger-pill" : "inline-button primary-pill";
@@ -360,6 +371,8 @@ function showDialog({
     autoResizeDialogInput();
     inputEl.focus();
     inputEl.select();
+  } else {
+    okBtn.focus();
   }
   return new Promise((resolve) => {
     dialogResolver = resolve;
@@ -402,6 +415,17 @@ function checkedValue(name) {
 
 function setStatus(message, isError = false) {
   const status = el("status");
+  if (isError && message) {
+    status.textContent = "";
+    status.classList.remove("error");
+    showDialog({
+      title: t("errorTitle"),
+      message,
+      okLabel: t("ok"),
+      showCancel: false,
+    });
+    return;
+  }
   status.textContent = message;
   status.classList.toggle("error", isError);
 }
@@ -430,17 +454,38 @@ function formatTagLabels(tagIds) {
   return tagIds.map((id) => labelMap.get(id) || id).join(sep);
 }
 
+function updatePromptTagsToggle() {
+  const section = el("prompt-tags-section");
+  const toggle = el("prompt-tags-toggle");
+  const label = el("prompt-tags-toggle-label");
+  if (!section || !toggle || !label) {
+    return;
+  }
+  const expanded = Boolean(state.tagsExpanded);
+  const selectedCount = state.selectedTags.size;
+  section.classList.toggle("expanded", expanded);
+  toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+  toggle.classList.toggle("has-selected", selectedCount > 0);
+  label.textContent =
+    selectedCount > 0 ? t("keywordsCount", { count: selectedCount }) : t("keywords");
+}
+
 function renderPromptTags() {
+  const section = el("prompt-tags-section");
   const container = el("prompt-tags");
   if (!container) {
     return;
   }
   container.replaceChildren();
   if (!state.promptTags.length) {
-    container.hidden = true;
+    if (section) {
+      section.hidden = true;
+    }
     return;
   }
-  container.hidden = false;
+  if (section) {
+    section.hidden = false;
+  }
   state.promptTags.forEach((tag) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -466,10 +511,12 @@ function renderPromptTags() {
       const nextSelected = state.selectedTags.has(tag.id);
       button.classList.toggle("selected", nextSelected);
       button.setAttribute("aria-pressed", nextSelected ? "true" : "false");
+      updatePromptTagsToggle();
       persistUiState(true);
     });
     container.append(button);
   });
+  updatePromptTagsToggle();
 }
 
 function setBusy(busy) {
@@ -993,6 +1040,13 @@ function createUploadTile({ src, name, checked, readonly = false, onToggle, onRe
   thumbnail.addEventListener("click", () => openImageModal(src, name));
   item.append(thumbnail);
 
+  const nameEl = document.createElement("span");
+  nameEl.className = "tile-name";
+  nameEl.textContent = name;
+  nameEl.title = name;
+  nameEl.addEventListener("click", () => openImageModal(src, name));
+  item.append(nameEl);
+
   if (!readonly) {
     const checkboxWrap = document.createElement("label");
     checkboxWrap.className = "tile-check";
@@ -1137,6 +1191,76 @@ function renderRadios(container, name, options, selectedValue, onChange) {
   });
 }
 
+function positionDropdownMenu(trigger, menu) {
+  if (!trigger || !menu) {
+    return;
+  }
+  menu.classList.remove("open-up");
+  const triggerRect = trigger.getBoundingClientRect();
+  const menuHeight = menu.offsetHeight || 160;
+  const viewportHeight =
+    (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  const spaceBelow = viewportHeight - triggerRect.bottom - 12;
+  const spaceAbove = triggerRect.top - 12;
+  if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+    menu.classList.add("open-up");
+  }
+}
+
+function closeShapeMenu() {
+  const menu = el("shape-menu");
+  const trigger = el("shape-trigger");
+  if (menu) {
+    menu.hidden = true;
+    menu.classList.remove("open-up");
+  }
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
+  }
+}
+
+function toggleShapeMenu() {
+  const menu = el("shape-menu");
+  const trigger = el("shape-trigger");
+  if (!menu || !trigger) {
+    return;
+  }
+  const willOpen = menu.hidden;
+  if (willOpen) {
+    closeModelMenu();
+  }
+  menu.hidden = !willOpen;
+  if (willOpen) {
+    positionDropdownMenu(trigger, menu);
+  }
+  trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+function syncShapeMenu() {
+  const currentShapeId = checkedValue("shape") || (state.shapes[0] ? state.shapes[0].id : "");
+  const menu = el("shape-menu");
+  if (menu) {
+    menu.querySelectorAll(".model-option").forEach((btn) => {
+      const isSelected = btn.dataset.shapeId === currentShapeId;
+      btn.classList.toggle("selected", isSelected);
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
+  }
+}
+
+function selectShape(shapeId, shouldPersist = true) {
+  const radio = document.querySelector(`input[name="shape"][value="${CSS.escape(shapeId)}"]`);
+  if (!radio) {
+    return;
+  }
+  radio.checked = true;
+  syncShapeMenu();
+  closeShapeMenu();
+  if (shouldPersist) {
+    persistUiState(true);
+  }
+}
+
 function renderShapeOptions(selectedShapeId = null) {
   renderRadios(
     el("shape-options"),
@@ -1149,8 +1273,110 @@ function renderShapeOptions(selectedShapeId = null) {
         : "",
     })),
     selectedShapeId,
-    () => persistUiState(true)
+    () => {
+      syncShapeMenu();
+      persistUiState(true);
+    }
   );
+
+  const menu = el("shape-menu");
+  if (menu) {
+    menu.replaceChildren();
+    state.shapes.forEach((shape) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "model-option";
+      button.setAttribute("role", "option");
+      button.dataset.shapeId = shape.id;
+
+      const nameWrap = document.createElement("span");
+      nameWrap.className = "shape-option-text";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "model-option-name";
+      nameEl.textContent = shapeLabel(shape);
+      nameWrap.append(nameEl);
+
+      if (shape.output_size) {
+        const sizeEl = document.createElement("span");
+        sizeEl.className = "shape-option-size";
+        sizeEl.textContent = shape.output_size.replace("x", "×");
+        nameWrap.append(sizeEl);
+      }
+
+      const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      check.setAttribute("class", "model-option-check");
+      check.setAttribute("viewBox", "0 0 24 24");
+      check.setAttribute("width", "16");
+      check.setAttribute("height", "16");
+      check.setAttribute("fill", "none");
+      check.setAttribute("stroke", "currentColor");
+      check.setAttribute("stroke-width", "2.2");
+      check.setAttribute("stroke-linecap", "round");
+      check.setAttribute("stroke-linejoin", "round");
+      check.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M5 13l4 4L19 7");
+      check.append(path);
+
+      button.append(nameWrap, check);
+      button.addEventListener("click", () => selectShape(shape.id, true));
+      menu.append(button);
+    });
+    syncShapeMenu();
+  }
+}
+
+function closeViewMenu() {
+  const menu = el("view-menu");
+  const trigger = el("view-trigger");
+  if (menu) {
+    menu.hidden = true;
+    menu.classList.remove("open-up");
+  }
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
+  }
+}
+
+function toggleViewMenu() {
+  const menu = el("view-menu");
+  const trigger = el("view-trigger");
+  if (!menu || !trigger) {
+    return;
+  }
+  const willOpen = menu.hidden;
+  menu.hidden = !willOpen;
+  if (willOpen) {
+    positionDropdownMenu(trigger, menu);
+  }
+  trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
+function syncViewMenu() {
+  const currentView = checkedValue("view") || ORIGINAL_VIEW;
+  const menu = el("view-menu");
+  if (menu) {
+    menu.querySelectorAll(".model-option").forEach((btn) => {
+      const isSelected = btn.dataset.viewValue === currentView;
+      btn.classList.toggle("selected", isSelected);
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
+  }
+}
+
+function selectView(viewValue, shouldPersist = true) {
+  const radio = document.querySelector(`input[name="view"][value="${CSS.escape(viewValue)}"]`);
+  if (!radio) {
+    return;
+  }
+  radio.checked = true;
+  syncViewMenu();
+  closeViewMenu();
+  renderViewer();
+  if (shouldPersist) {
+    persistUiState(true);
+  }
 }
 
 // 视图选项：原图，加上这张图已有的各个像素图。尽量保留之前的选择。
@@ -1160,6 +1386,7 @@ function renderViewOptions(entry, preferredView = null) {
     {
       value: ORIGINAL_VIEW,
       text: t("original"),
+      subtext: actualSize,
       tooltip: actualSize ? t("viewOriginalTooltip", { size: actualSize }) : t("viewOriginalSimple"),
     },
   ];
@@ -1168,6 +1395,7 @@ function renderViewOptions(entry, preferredView = null) {
     options.push({
       value: name,
       text: prettySize,
+      subtext: "",
       tooltip: t("viewPixelTooltip", { size: prettySize }),
     });
   });
@@ -1177,10 +1405,58 @@ function renderViewOptions(entry, preferredView = null) {
     options,
     preferredView || checkedValue("view"),
     () => {
+      syncViewMenu();
       renderViewer();
       persistUiState(true);
     }
   );
+
+  const menu = el("view-menu");
+  if (menu) {
+    menu.replaceChildren();
+    options.forEach((option) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "model-option";
+      button.setAttribute("role", "option");
+      button.dataset.viewValue = option.value;
+
+      const nameWrap = document.createElement("span");
+      nameWrap.className = "shape-option-text";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "model-option-name";
+      nameEl.textContent = option.text;
+      nameWrap.append(nameEl);
+
+      if (option.subtext) {
+        const sizeEl = document.createElement("span");
+        sizeEl.className = "shape-option-size";
+        sizeEl.textContent = option.subtext;
+        nameWrap.append(sizeEl);
+      }
+
+      const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      check.setAttribute("class", "model-option-check");
+      check.setAttribute("viewBox", "0 0 24 24");
+      check.setAttribute("width", "16");
+      check.setAttribute("height", "16");
+      check.setAttribute("fill", "none");
+      check.setAttribute("stroke", "currentColor");
+      check.setAttribute("stroke-width", "2.2");
+      check.setAttribute("stroke-linecap", "round");
+      check.setAttribute("stroke-linejoin", "round");
+      check.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M5 13l4 4L19 7");
+      check.append(path);
+
+      button.append(nameWrap, check);
+      button.addEventListener("click", () => selectView(option.value, true));
+      menu.append(button);
+    });
+    syncViewMenu();
+  }
 }
 
 // 当前选中的视图对应的图片地址和下载文件名。
@@ -1403,10 +1679,9 @@ function renderPromptSourceOptions(entry, preferredSource = "sent") {
     },
   ];
   if (hasRevised) {
-    const modelLabel = entry.model || t("modelRevised");
     options.push({
       value: "revised",
-      text: modelLabel,
+      text: t("modelRevised"),
       tooltip: t("revisedPromptTooltip"),
     });
   }
@@ -1447,8 +1722,10 @@ function renderViewer() {
   el("current-image").hidden = !showImage;
   viewer.classList.toggle("empty", !showImage);
   el("view-options").hidden = !showImage;
+  el("view-picker").hidden = !showImage;
   el("output-controls").hidden = !showImage;
   if (!showImage) {
+    closeViewMenu();
     return;
   }
 
@@ -1529,7 +1806,7 @@ let versionInfoIndex = -1;
 function updateVersionInfoNav() {
   const nav = el("version-info-nav");
   const total = state.entries.length;
-  nav.hidden = total <= 1;
+  nav.classList.toggle("single-version", total <= 1);
   el("version-info-prev").disabled = versionInfoIndex <= 0;
   el("version-info-next").disabled = versionInfoIndex < 0 || versionInfoIndex >= total - 1;
 }
@@ -2139,6 +2416,7 @@ function closeModelMenu() {
   const trigger = el("model-trigger");
   if (menu) {
     menu.hidden = true;
+    menu.classList.remove("open-up");
   }
   if (trigger) {
     trigger.setAttribute("aria-expanded", "false");
@@ -2152,7 +2430,13 @@ function toggleModelMenu() {
     return;
   }
   const willOpen = menu.hidden;
+  if (willOpen) {
+    closeShapeMenu();
+  }
   menu.hidden = !willOpen;
+  if (willOpen) {
+    positionDropdownMenu(trigger, menu);
+  }
   trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
 }
 
@@ -2430,7 +2714,12 @@ function showTooltipFor(target, immediate = false) {
 }
 
 function initTooltip() {
+  const isTouchOnly = () =>
+    Boolean(window.matchMedia && window.matchMedia("(hover: none)").matches);
   document.addEventListener("mouseover", (event) => {
+    if (isTouchOnly()) {
+      return;
+    }
     const target = event.target.closest("[data-tooltip]");
     if (!target) {
       hideTooltip();
@@ -2438,6 +2727,7 @@ function initTooltip() {
     }
     showTooltipFor(target, false);
   });
+  document.addEventListener("touchstart", hideTooltip, { passive: true });
   document.addEventListener("mouseout", (event) => {
     if (!tooltipTarget) {
       return;
@@ -2460,10 +2750,39 @@ function initTooltip() {
   window.addEventListener("resize", hideTooltip);
 }
 
+function hasScrollableAncestor(target, boundary) {
+  let node = target;
+  while (node && node !== boundary) {
+    if (node.nodeType === 1) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+        return true;
+      }
+    }
+    node = node.parentNode;
+  }
+  return false;
+}
+
+function initModalScrollGuard() {
+  document.querySelectorAll(".info-modal, .dialog-modal, .image-modal").forEach((modal) => {
+    modal.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!hasScrollableAncestor(event.target, modal)) {
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+  });
+}
+
 async function init() {
   initLang();
   initTheme();
   initTooltip();
+  initModalScrollGuard();
   el("theme-toggle").addEventListener("click", toggleTheme);
   el("lang-toggle").addEventListener("click", toggleLang);
   el("history-toggle").addEventListener("click", () => {
@@ -2523,6 +2842,7 @@ async function init() {
     }
   });
   el("version-info-close").addEventListener("click", closeVersionInfoModal);
+  el("version-info-nav-close").addEventListener("click", closeVersionInfoModal);
   el("version-info-prev").addEventListener("click", () => stepVersionInfo(-1));
   el("version-info-next").addEventListener("click", () => stepVersionInfo(1));
   el("version-info-modal").addEventListener("click", (event) => {
@@ -2578,6 +2898,14 @@ async function init() {
         closeSessionInfoModal();
         return;
       }
+      if (!el("shape-menu").hidden) {
+        closeShapeMenu();
+        return;
+      }
+      if (!el("view-menu").hidden) {
+        closeViewMenu();
+        return;
+      }
       if (!el("model-menu").hidden) {
         closeModelMenu();
         return;
@@ -2593,11 +2921,29 @@ async function init() {
   });
   el("generate-files").addEventListener("change", () => addUploads("generate"));
   el("edit-files").addEventListener("change", () => addUploads("edit"));
+  el("shape-trigger").addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleShapeMenu();
+  });
+  el("view-trigger").addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleViewMenu();
+  });
   el("model-trigger").addEventListener("click", (event) => {
     event.stopPropagation();
     toggleModelMenu();
   });
+  el("prompt-tags-toggle").addEventListener("click", () => {
+    state.tagsExpanded = !state.tagsExpanded;
+    updatePromptTagsToggle();
+  });
   document.addEventListener("click", (event) => {
+    if (!el("shape-menu").hidden && !event.target.closest("#shape-picker")) {
+      closeShapeMenu();
+    }
+    if (!el("view-menu").hidden && !event.target.closest("#view-picker")) {
+      closeViewMenu();
+    }
     if (!el("model-menu").hidden && !event.target.closest("#model-picker")) {
       closeModelMenu();
     }
@@ -2641,7 +2987,6 @@ async function init() {
         : item
     );
     renderModelOptions(models);
-    el("key-warning").hidden = config.has_api_key;
 
     const tabState = readTabState();
     let history = null;
